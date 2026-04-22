@@ -12,13 +12,17 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  projects  Project[]
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  name        String?
+  role        String   @default("surveyor") // admin | surveyor
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projects    Project[]
+  submissions SurveySubmission[]
+  locations   SurveyorLocation[]
 }
 
 model Project {
@@ -29,6 +33,122 @@ model Project {
   data      String   @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Survey Templates ────────────────────────────────────────────────────────
+
+model SurveyTemplate {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  fields      SurveyField[]
+  submissions SurveySubmission[]
+}
+
+// Field types: text | textarea | number | select | radio | checkbox | photo | email | phone
+model SurveyField {
+  id         String   @id @default(cuid())
+  templateId String
+  label      String
+  fieldType  String
+  options    String?  // JSON array string for select/radio/checkbox options
+  isRequired Boolean  @default(false)
+  order      Int      @default(0)
+  // Points awarded when this field has a "positive" answer (for lead scoring)
+  leadWeight Int      @default(0)
+  // JSON map: { "answerValue": scoreMultiplier } to handle scored options
+  leadRules  String?
+
+  template   SurveyTemplate      @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  answers    SurveyFieldAnswer[]
+}
+
+// ─── Survey Submissions ───────────────────────────────────────────────────────
+
+// status: pending | validated | rejected
+// leadTier: high | medium | low
+model SurveySubmission {
+  id          String    @id @default(cuid())
+  templateId  String
+  surveyorId  String
+  latitude    Float?
+  longitude   Float?
+  address     String?
+  status      String    @default("pending")
+  leadScore   Int       @default(0)
+  leadTier    String    @default("low")
+  syncedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  template    SurveyTemplate      @relation(fields: [templateId], references: [id])
+  surveyor    User                @relation(fields: [surveyorId], references: [id])
+  answers     SurveyFieldAnswer[]
+  photos      Photo[]
+  lead        Lead?
+}
+
+model SurveyFieldAnswer {
+  id           String   @id @default(cuid())
+  submissionId String
+  fieldId      String
+  value        String
+
+  submission   SurveySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  field        SurveyField      @relation(fields: [fieldId], references: [id])
+}
+
+// ─── Photos ───────────────────────────────────────────────────────────────────
+
+model Photo {
+  id           String   @id @default(cuid())
+  submissionId String
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  createdAt    DateTime @default(now())
+
+  submission   SurveySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+}
+
+// ─── Surveyor Locations ───────────────────────────────────────────────────────
+
+model SurveyorLocation {
+  id         String   @id @default(cuid())
+  userId     String
+  latitude   Float
+  longitude  Float
+  accuracy   Float?
+  recordedAt DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Leads ────────────────────────────────────────────────────────────────────
+
+// tier: high | medium | low
+// status: new | contacted | converted | discarded
+model Lead {
+  id           String   @id @default(cuid())
+  submissionId String   @unique
+  name         String?
+  phone        String?
+  email        String?
+  company      String?
+  tier         String
+  score        Int
+  notes        String?
+  status       String   @default("new")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission   SurveySubmission @relation(fields: [submissionId], references: [id])
 }
