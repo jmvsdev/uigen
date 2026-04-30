@@ -34,6 +34,8 @@ async function main() {
 
   console.log("✓ Users created")
 
+  await seedContacts()
+
   // ── Survey Template ────────────────────────────────────────────────────────
   const existing = await prisma.surveyTemplate.findFirst({ where: { name: "Prospección Comercial" } })
   if (existing) {
@@ -250,6 +252,85 @@ async function main() {
   console.log("\nAccess:")
   console.log("  Surveyors:  http://localhost:3000/survey")
   console.log("  Admin:      http://localhost:3000/admin")
+}
+
+async function seedContacts() {
+  const count = await prisma.contact.count()
+  if (count > 0) {
+    console.log(`✓ Contacts already seeded (${count} records), skipping`)
+    return
+  }
+
+  const contacts = [
+    { institution: 'ORFANATO LA GRAN FAMILIA', type: 'Hospital privado', city: 'Santiago', phone: '+52 82 6266 0060', address: 'CARRETERA NACIONAL, Col. LOS RODRÍGUEZ, Santiago, NL C.P. 67300', nivelAtencion: 'SEGUNDO NIVEL', cluster: 31, consecutivo: 2 },
+    { institution: 'CLINICA MATERNIDAD CORPORACION MEDICA', type: 'Clínica', city: 'Monterrey', phone: '+52 81 1309 0990', address: 'LINCOLN, Col. VALLE DE LAS MITRAS, Monterrey, NL C.P. 64300', nivelAtencion: 'SEGUNDO NIVEL', cluster: 24, consecutivo: 3 },
+    { institution: 'CHRISTUS MUGUERZA SISTEMAS HOSPITALARIOS S.A DE C.V.', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '', address: 'SAN PEDRO 325, Col. DEL VALLE, San Pedro Garza García, NL C.P. 66220', nivelAtencion: 'SEGUNDO NIVEL', cluster: 19, consecutivo: 5 },
+    { institution: 'CLINICA HOSPITAL "SAN BARTOLO"', type: 'Clínica', city: 'General Escobedo', phone: '+52 81 8110 4549', address: 'AGUALEGUAS 114, Col. SANTA MARTHA, General Escobedo, NL C.P. 64910', nivelAtencion: 'SEGUNDO NIVEL', cluster: 30, consecutivo: 7 },
+    { institution: 'SERVICIOS DE ONCOLOGIA MEDICA INTEGRAL S.A. DE C.V.A', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '', address: 'JOSE VASCONCELOS 451-A, Col. DEL VALLE, San Pedro Garza García, NL C.P. 66220', nivelAtencion: 'SEGUNDO NIVEL', cluster: 19, consecutivo: 8 },
+    { institution: 'CLINICA ABDO', type: 'Clínica', city: 'Guadalupe', phone: '+52 81 8360 2195', address: 'PABLO LIVAS 4403, Col. GUADALUPE VICTORIA, Guadalupe, NL C.P. 67180', nivelAtencion: 'SEGUNDO NIVEL', cluster: 27, consecutivo: 10 },
+    { institution: 'CHRISTUS MUGUERZA S.A. DE C.V. / SUCURSAL SUR', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8155 5024', address: 'CARRETERA NACIONAL 6501, Col. LA ESTANZUELA, Monterrey, NL C.P. 64988', nivelAtencion: 'SEGUNDO NIVEL', cluster: 20, consecutivo: 14 },
+    { institution: 'SUPERA MEXFAM SERVICIOS MÉDICOS', type: 'Hospital privado', city: 'Guadalupe', phone: '+52 81 8394 1008', address: 'Col. CENTRAL DE CARGA, Guadalupe, NL C.P. 67129', nivelAtencion: 'SEGUNDO NIVEL', cluster: 23, consecutivo: 16 },
+    { institution: 'HSP. DEL VALLE SA DE CV', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '+52 81 8378 5400', address: 'SAN PEDRO 804, Col. FUENTES DEL VALLE, San Pedro Garza García, NL C.P. 66220', nivelAtencion: 'SEGUNDO NIVEL', cluster: 19, consecutivo: 18 },
+    { institution: 'CLÍNICA DEL CARMEN CENTRO DE ESPECIALIDADES MEDICAS', type: 'Clínica', city: 'Guadalupe', phone: '', address: 'PLATINO 700, Col. SANTA CRUZ ARBOLEDAS, Guadalupe, NL C.P. 67196', nivelAtencion: 'SEGUNDO NIVEL', cluster: 27, consecutivo: 23 },
+    { institution: 'CENTRO MÉDICO Y QUIRÚRGICO SAN BERNABE', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8381 6944', address: 'SOLIDARIDAD 8956, Col. BERNABE, Monterrey, NL C.P. 64210', nivelAtencion: 'SEGUNDO NIVEL', cluster: 24, consecutivo: 27 },
+    { institution: 'CENTRO MÉDICO SANTA MARTHA', type: 'Hospital privado', city: 'General Escobedo', phone: '', address: 'MONTERREY 100, Col. FRACCIONAMIENTO VIDA, General Escobedo, NL C.P. 66040', nivelAtencion: 'SEGUNDO NIVEL', cluster: 30, consecutivo: 40 },
+    { institution: 'HOSPITAL Y CLINICA OCA S.A DE C.V./DOCTORS HOSPITAL EAST', type: 'Clínica', city: 'Guadalupe', phone: '+52 81 2713 2300', address: 'PROLONGACION FRANCISCO I MADERO 6060, Col. LIBERTAD, Guadalupe, NL C.P. 67123', nivelAtencion: 'TERCER NIVEL', cluster: 23, consecutivo: 36 },
+    { institution: 'CENTRO MÉDICO MITRAS', type: 'Hospital privado', city: 'Monterrey', phone: '', address: 'SAN FERNANDO 721, Col. MITRAS NORTE, Monterrey, NL C.P. 64320', nivelAtencion: 'SEGUNDO NIVEL', cluster: 2, consecutivo: 58 },
+    { institution: 'DOCTORS HOSPITAL', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8289 0201', address: 'ECUADOR 2331, Col. BALCONES DE GALERIAS, Monterrey, NL C.P. 64620', nivelAtencion: 'TERCER NIVEL', cluster: 12, consecutivo: 72 },
+    { institution: 'CENTRO MEDICO SAN FRANCISCO', type: 'Hospital privado', city: 'García', phone: '+52 81 1772 2404', address: 'PLOMO 338, Col. PASEO DE LAS MINAS/GARCÍA, García, NL C.P. 66003', nivelAtencion: 'SEGUNDO NIVEL', cluster: 37, consecutivo: 73 },
+    { institution: 'CENTRO DE UROLOGIA AVANZADA DEL NORESTE SA. DE C.V.', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '+52 81 8363 1717', address: 'LAZARO CARDENAS 2660, Col. VALLE ORIENTE, San Pedro Garza García, NL C.P. 66269', nivelAtencion: 'SEGUNDO NIVEL', cluster: 17, consecutivo: 74 },
+    { institution: 'HOSPITAL MEDICAB', type: 'Hospital privado', city: 'Santiago', phone: '', address: 'PABLO MOYA 205, Col. EL CERCADO, Santiago, NL C.P. 67320', nivelAtencion: 'SEGUNDO NIVEL', cluster: 31, consecutivo: 76 },
+    { institution: 'HOSPITAL MONTERREY', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8354 1191', address: 'EMILIANO ZAPATA 2607, Col. MARTINEZ, Monterrey, NL C.P. 64550', nivelAtencion: 'SEGUNDO NIVEL', cluster: 13, consecutivo: 15 },
+    { institution: 'CLÍNICA FATIMA', type: 'Clínica', city: 'Monterrey', phone: '+52 81 8365 9666', address: 'SAN ÁNGEL 4003, Col. SAN ÁNGEL SUR, Monterrey, NL C.P. 99999', nivelAtencion: 'SEGUNDO NIVEL', cluster: 20, consecutivo: 84 },
+    { institution: 'HOSPITAL DE ESPECIALIDADES QUIRURGICAS', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8375 0703', address: 'MAGNOLIA 2006, Col. REFORMA, Monterrey, NL C.P. 64530', nivelAtencion: 'SEGUNDO NIVEL', cluster: 13, consecutivo: 85 },
+    { institution: 'CENTRO MÉDICO SAN SEBASTIAN', type: 'Hospital privado', city: 'Guadalupe', phone: '+52 81 8007 9670', address: 'SAN SEBASTIAN CRUZ CON LAS TORRES 300, Col. INF. SAN SEBASTIAN, Guadalupe, NL C.P. 67198', nivelAtencion: 'SEGUNDO NIVEL', cluster: 27, consecutivo: 86 },
+    { institution: 'AMA CARE SERVICIOS MEDICOS S.A DE C.V', type: 'Hospital privado', city: 'San Nicolás de los Garza', phone: '+52 81 8376 2020', address: 'PALACIO DE JUSTICIA 318, Col. ANAHUAC, San Nicolás de los Garza, NL C.P. 66450', nivelAtencion: 'SEGUNDO NIVEL', cluster: 1, consecutivo: 82 },
+    { institution: 'CENTRO HOSPITALARIO OBISPADO S.A DE C.V', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8255 5184', address: 'VICENTE FERRARA 112, Col. PARQUE OBISPADO, Monterrey, NL C.P. 64060', nivelAtencion: 'SEGUNDO NIVEL', cluster: 10, consecutivo: 81 },
+    { institution: 'LASIK MONTERREY S.A. DE C.V.', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8675 6891', address: 'DEGOLLADO 306, Col. MARÍA LUISA, Monterrey, NL C.P. 64060', nivelAtencion: 'SEGUNDO NIVEL', cluster: 9, consecutivo: 63 },
+    { institution: 'SOLUCIONES, SALUD Y COMUNICACIONES, S.A. DE C.V', type: 'Hospital privado', city: 'Santa Catarina', phone: '+52 81 8388 4260', address: 'CUAUHTÉMOC 155, Col. RESIDENCIAL CUAUHTÉMOC, Santa Catarina, NL C.P. 66360', nivelAtencion: 'SEGUNDO NIVEL', cluster: 25, consecutivo: 71 },
+    { institution: 'CHRISTUS MUGUERZA SISTEMAS HOSPITALARIOS, S.A. DE C.V.', type: 'Hospital privado', city: 'García', phone: '+52 81 1090 6292', address: 'PASEO DE LOS LEONES 8001, Col. VALLE DE CUMBRES, García, NL C.P. 66035', nivelAtencion: 'SEGUNDO NIVEL', cluster: 32, consecutivo: 90 },
+    { institution: 'CENTRO MÉDICO SAN GERARDO S.A.DE C.V.', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8344 4706', address: 'TREVIÑO 2411, Col. COLONIA OBRERA, Monterrey, NL C.P. 64010', nivelAtencion: 'SEGUNDO NIVEL', cluster: 13, consecutivo: 88 },
+    { institution: 'AMA HOSPITAL', type: 'Hospital privado', city: 'Apodaca', phone: '', address: 'SANTA LUCIA, Col. MODERNO APODACA I, Apodaca, NL C.P. 66600', nivelAtencion: '', cluster: 29, consecutivo: 6 },
+    { institution: 'CLINICA SAN ANDRES', type: 'Clínica', city: 'Cadereyta Jiménez', phone: '+52 82 8111 1111', address: 'MIGUEL HIDALGO 514-A, Col. CENTRO, Cadereyta Jiménez, NL C.P. 67480', nivelAtencion: '', cluster: 36, consecutivo: 7 },
+    { institution: 'CENTRO MEDICO AEROREGIO', type: 'Hospital privado', city: 'Guadalupe', phone: '', address: 'VISTA REGIA 300, Col. LINDA VISTA, Guadalupe, NL C.P. 67130', nivelAtencion: '', cluster: 21, consecutivo: 8 },
+    { institution: 'UNIDAD MEDICA DE ESPECIALIDADES SAN NICOLAS', type: 'Hospital privado', city: 'San Nicolás de los Garza', phone: '', address: 'BENITO JUAREZ 301-A, Col. ITURBIDE, San Nicolás de los Garza, NL C.P. 66420', nivelAtencion: '', cluster: 22, consecutivo: 11 },
+    { institution: 'CENTRO MEDICO METROPLEX', type: 'Hospital privado', city: 'Apodaca', phone: '+52 81 8382 5644', address: 'N17 468, Col. METROPLEX, Apodaca, NL C.P. 66612', nivelAtencion: '', cluster: 16, consecutivo: 51 },
+    { institution: 'CLINICA Y MATERNIDAD VIRGINIA', type: 'Clínica', city: 'Cadereyta Jiménez', phone: '+52 82 8269 2500', address: 'MATAMOROS 113, Col. CENTRO, Cadereyta Jiménez, NL C.P. 67480', nivelAtencion: '', cluster: 36, consecutivo: 53 },
+    { institution: 'HOSPITAL CLINICA VALLE', type: 'Clínica', city: 'Cadereyta Jiménez', phone: '+52 82 8284 0688', address: 'JOSEFA ORTIZ DE DOMINGUEZ 114, Col. CENTRO, Cadereyta Jiménez, NL C.P. 67485', nivelAtencion: '', cluster: 36, consecutivo: 43 },
+    { institution: 'GINECOLOGIAY OBSTETRICIA', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '+52 81 1183 8376', address: 'RIO AMAZONAS 50, Col. FUENTES DEL VALLE, San Pedro Garza García, NL C.P. 66224', nivelAtencion: '', cluster: 19, consecutivo: 30 },
+    { institution: 'GRUPO ICEBRG', type: 'Hospital privado', city: 'San Pedro Garza García', phone: '+52 81 8100 9060', address: 'CALZADA DEL VALLE 400-137, Col. DEL VALLE, San Pedro Garza García, NL C.P. 66220', nivelAtencion: '', cluster: 19, consecutivo: 47 },
+    { institution: 'CENTRO MEDICO CAMINO REAL', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8102 5379', address: 'ENRIQUE RANGEL MELENDEZ 2322, Col. FOMERREY 35, Monterrey, NL C.P. 64209', nivelAtencion: '', cluster: 30, consecutivo: 50 },
+    { institution: 'CLINICA DE NIÑOS PATRICIA', type: 'Clínica', city: 'Monterrey', phone: '+52 81 8372 4423', address: 'Luis Carvajal y de la Cueva 527, Col. CENTRO, Monterrey, NL C.P. 64000', nivelAtencion: '', cluster: 4, consecutivo: 27 },
+    { institution: 'CLINICA Y MATERNIDAD LA PURISIMA', type: 'Clínica', city: 'Monterrey', phone: '+52 81 8342 0316', address: 'FRAY SERVANDO TERESA DE MIER 751, Col. CENTRO, Monterrey, NL C.P. 64000', nivelAtencion: '', cluster: 6, consecutivo: 28 },
+    { institution: 'BIOCENTRO DE ATENCION MEDICO', type: 'Hospital privado', city: 'García', phone: '+52 81 8147 7086', address: 'SIERRA CANTABRIA 139, Col. SIERRA REAL, García, NL C.P. 66004', nivelAtencion: '', cluster: 37, consecutivo: 21 },
+    { institution: 'CENTRO MEDICO ALMA MATER', type: 'Hospital privado', city: 'Guadalupe', phone: '+52 81 1178 3778', address: 'DELFINES 5900, Col. DELFINES, Guadalupe, NL C.P. 67183', nivelAtencion: '', cluster: 27, consecutivo: 24 },
+    { institution: 'UNIDAD MEDICA AZTLAN', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 1056 4952', address: 'AZTLAN 6620, Col. FOMERREY 51, Monterrey, NL C.P. 64140', nivelAtencion: '', cluster: 24, consecutivo: 25 },
+    { institution: 'ACCELERIUM S. DE R.L. DE C.V.', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 5515 8000', address: 'MODESTO ARREOLA 917, Col. CENTRO, Monterrey, NL C.P. 64000', nivelAtencion: 'SEGUNDO NIVEL', cluster: 4, consecutivo: 91 },
+    { institution: 'CENTRO DE ESPECIALIDADES MÉDICAS Y CIRUGIA AMBULATORIA, S.A DE C.V.', type: 'Hospital privado', city: 'Monterrey', phone: '+52 81 8031 3213', address: 'JOSE BENITEZ 2704, Col. OBISPADO, Monterrey, NL C.P. 64060', nivelAtencion: 'SEGUNDO NIVEL', cluster: 11, consecutivo: 93 },
+    { institution: 'CENTRO MEDICO MIRASUR', type: 'Hospital privado', city: 'General Escobedo', phone: '+52 81 1816 9185', address: 'ARTICULO 123 135, Col. ALIANZA REAL, General Escobedo, NL C.P. 66084', nivelAtencion: '', cluster: 35, consecutivo: 23 },
+    { institution: 'CENTRO MEDICO EL CERRITO', type: 'Hospital privado', city: 'General Escobedo', phone: '', address: 'REVOLUCION 423, Col. ALIANZA REAL, General Escobedo, NL C.P. 66084', nivelAtencion: '', cluster: 35, consecutivo: 14 },
+    { institution: 'CENTRO MEDICO SALUD FAMILIAR', type: 'Hospital privado', city: 'General Escobedo', phone: '', address: 'PELICANO 161-A, Col. VILLAS DE SAN FRANCISCO, General Escobedo, NL C.P. 66062', nivelAtencion: '', cluster: 34, consecutivo: 10 },
+    { institution: 'CENTRO MEDICO SALUD FAMILIAR', type: 'Hospital privado', city: 'General Escobedo', phone: '+52 81 1006 7991', address: 'JESUS AYALA LOPEZ SUR, Col. LA PROVIDENCIA, General Escobedo, NL C.P. 66050', nivelAtencion: '', cluster: 33, consecutivo: 20 },
+    { institution: 'CENTRO DE ESPECIALIDADES LAS AMERICAS', type: 'Hospital privado', city: 'Guadalupe', phone: '', address: 'PASEO DE LAS AMERICAS 1881, Col. CONTRY SOL, Guadalupe, NL C.P. 67174', nivelAtencion: '', cluster: 21, consecutivo: 54 },
+    { institution: 'CENTRO MEDICO MARANATHA', type: 'Hospital privado', city: 'General Escobedo', phone: '', address: 'HALCON 201, Col. VILLAS DE SAN FRANCISCO, General Escobedo, NL C.P. 66062', nivelAtencion: '', cluster: 34, consecutivo: 46 },
+  ]
+
+  await prisma.contact.createMany({
+    data: contacts.map(c => ({
+      institution: c.institution,
+      type: c.type,
+      city: c.city,
+      phone: c.phone,
+      address: c.address,
+      nivelAtencion: c.nivelAtencion,
+      cluster: c.cluster,
+      consecutivo: c.consecutivo,
+      urgency: 'sin calificar',
+      source: 'Directorio AMM',
+    }))
+  })
+
+  console.log(`✓ Contacts seeded: ${contacts.length} instituciones`)
 }
 
 main()
