@@ -1,0 +1,198 @@
+<h2>¿Cuál es el layout principal del módulo de Contratos?</h2>
+<p class="subtitle">Elige la estructura que mejor se adapta a tu flujo de trabajo diario</p>
+
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr">
+
+  <!-- OPCIÓN A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:12px;background:#0d0d14">
+      <!-- KPI row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px">
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:6px 4px;text-align:center">
+          <div style="font-size:9px;color:#8888aa">Activos</div>
+          <div style="font-size:14px;color:#10b981;font-weight:700">24</div>
+        </div>
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:6px 4px;text-align:center">
+          <div style="font-size:9px;color:#8888aa">Por vencer</div>
+          <div style="font-size:14px;color:#f59e0b;font-weight:700">6</div>
+        </div>
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:6px 4px;text-align:center">
+          <div style="font-size:9px;color:#8888aa">Vencidos</div>
+          <div style="font-size:14px;color:#ef4444;font-weight:700">3</div>
+        </div>
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:6px 4px;text-align:center">
+          <div style="font-size:9px;color:#8888aa">Valor total</div>
+          <div style="font-size:10px;color:#7c3aed;font-weight:700">$4.2M</div>
+        </div>
+      </div>
+      <!-- Search + filters -->
+      <div style="display:flex;gap:4px;margin-bottom:6px">
+        <div style="flex:1;background:#1a1a2e;border:1px solid #2a2a45;border-radius:3px;padding:4px 6px;font-size:9px;color:#8888aa">🔍 Buscar contrato...</div>
+        <div style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:3px;padding:4px 6px;font-size:9px;color:#8888aa">Tipo ▾</div>
+        <div style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:3px;padding:4px 6px;font-size:9px;color:#8888aa">Estado ▾</div>
+      </div>
+      <!-- Table -->
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:8px 1fr 60px 40px;gap:4px;padding:4px 6px;background:#1a1a2e;font-size:8px;color:#8888aa;text-transform:uppercase">
+          <div></div><div>Contrato / Cliente</div><div>Vence</div><div>Monto</div>
+        </div>
+        <div style="display:grid;grid-template-columns:8px 1fr 60px 40px;gap:4px;padding:4px 6px;border-top:1px solid #2a2a45;font-size:9px;color:#e8e8f0;align-items:center">
+          <div style="width:6px;height:6px;border-radius:50%;background:#10b981"></div>
+          <div><div>CTR-001 · HGP</div><div style="font-size:8px;color:#8888aa">Servicios</div></div>
+          <div style="font-size:8px;color:#8888aa">12 Oct 2025</div>
+          <div style="font-size:8px">$120k</div>
+        </div>
+        <div style="display:grid;grid-template-columns:8px 1fr 60px 40px;gap:4px;padding:4px 6px;border-top:1px solid #2a2a45;font-size:9px;color:#e8e8f0;align-items:center">
+          <div style="width:6px;height:6px;border-radius:50%;background:#f59e0b"></div>
+          <div><div>CTR-002 · CMN</div><div style="font-size:8px;color:#8888aa">Suministros</div></div>
+          <div style="font-size:8px;color:#f59e0b">15 Jun 2025</div>
+          <div style="font-size:8px">$85k</div>
+        </div>
+        <div style="display:grid;grid-template-columns:8px 1fr 60px 40px;gap:4px;padding:4px 6px;border-top:1px solid #2a2a45;font-size:9px;color:#e8e8f0;align-items:center">
+          <div style="width:6px;height:6px;border-radius:50%;background:#ef4444"></div>
+          <div><div>CTR-003 · IMSS</div><div style="font-size:8px;color:#8888aa">Arrendamiento</div></div>
+          <div style="font-size:8px;color:#ef4444">02 May 2025</div>
+          <div style="font-size:8px">$200k</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Dashboard + Tabla</h3>
+      <p>KPIs en la parte superior, tabla filtrable debajo. Vista única y directa. Ideal si lo primero que quieres ver al abrir son los números.</p>
+    </div>
+  </div>
+
+  <!-- OPCIÓN B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:12px;background:#0d0d14">
+      <!-- Tabs -->
+      <div style="display:flex;gap:0;margin-bottom:8px;border-bottom:1px solid #2a2a45">
+        <div style="padding:5px 10px;font-size:9px;color:#e8e8f0;border-bottom:2px solid #7c3aed;margin-bottom:-1px">📊 Dashboard</div>
+        <div style="padding:5px 10px;font-size:9px;color:#8888aa">📋 Contratos</div>
+        <div style="padding:5px 10px;font-size:9px;color:#8888aa">⏰ Por vencer</div>
+        <div style="padding:5px 10px;font-size:9px;color:#8888aa">📈 Reportes</div>
+      </div>
+      <!-- Dashboard tab content -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px">
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:8px">
+          <div style="font-size:8px;color:#8888aa;margin-bottom:4px">Contratos por estado</div>
+          <div style="display:flex;gap:2px;align-items:flex-end;height:40px">
+            <div style="flex:1;background:#10b981;border-radius:2px 2px 0 0;height:80%"></div>
+            <div style="flex:1;background:#f59e0b;border-radius:2px 2px 0 0;height:40%"></div>
+            <div style="flex:1;background:#ef4444;border-radius:2px 2px 0 0;height:20%"></div>
+            <div style="flex:1;background:#3b82f6;border-radius:2px 2px 0 0;height:55%"></div>
+          </div>
+          <div style="display:flex;gap:3px;margin-top:3px;flex-wrap:wrap">
+            <span style="font-size:7px;color:#10b981">● Activo</span>
+            <span style="font-size:7px;color:#f59e0b">● Por vencer</span>
+            <span style="font-size:7px;color:#ef4444">● Vencido</span>
+            <span style="font-size:7px;color:#3b82f6">● Renovación</span>
+          </div>
+        </div>
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;padding:8px">
+          <div style="font-size:8px;color:#8888aa;margin-bottom:4px">Valor por tipo</div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:7px;color:#e8e8f0;margin-bottom:1px"><span>Servicios</span><span>$1.2M</span></div>
+              <div style="background:#2a2a45;border-radius:2px;height:5px"><div style="background:#7c3aed;width:65%;height:100%;border-radius:2px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:7px;color:#e8e8f0;margin-bottom:1px"><span>Suministros</span><span>$980k</span></div>
+              <div style="background:#2a2a45;border-radius:2px;height:5px"><div style="background:#7c3aed;width:50%;height:100%;border-radius:2px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:7px;color:#e8e8f0;margin-bottom:1px"><span>Arrendamiento</span><span>$650k</span></div>
+              <div style="background:#2a2a45;border-radius:2px;height:5px"><div style="background:#7c3aed;width:35%;height:100%;border-radius:2px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+        <div style="background:#12121f;border:1px solid #10b981;border-radius:4px;padding:6px;text-align:center">
+          <div style="font-size:16px;font-weight:700;color:#10b981">24</div>
+          <div style="font-size:8px;color:#8888aa">Activos</div>
+        </div>
+        <div style="background:#12121f;border:1px solid #f59e0b;border-radius:4px;padding:6px;text-align:center">
+          <div style="font-size:16px;font-weight:700;color:#f59e0b">6</div>
+          <div style="font-size:8px;color:#8888aa">Por vencer &lt;30d</div>
+        </div>
+        <div style="background:#12121f;border:1px solid #ef4444;border-radius:4px;padding:6px;text-align:center">
+          <div style="font-size:16px;font-weight:700;color:#ef4444">3</div>
+          <div style="font-size:8px;color:#8888aa">Vencidos</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Pestañas (Tabs)</h3>
+      <p>Dashboard · Contratos · Por vencer · Reportes. Sigue el mismo patrón que el módulo de Proyectos. Cada sección tiene su propio espacio.</p>
+    </div>
+  </div>
+
+  <!-- OPCIÓN C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:12px;background:#0d0d14">
+      <!-- Split view -->
+      <div style="display:grid;grid-template-columns:45% 55%;gap:5px;height:140px">
+        <!-- Left: list -->
+        <div style="background:#12121f;border:1px solid #2a2a45;border-radius:4px;overflow:hidden;display:flex;flex-direction:column">
+          <div style="padding:5px 6px;border-bottom:1px solid #2a2a45;font-size:8px;color:#8888aa">📋 33 contratos</div>
+          <div style="padding:4px 6px;border-bottom:1px solid #1a1a2e;font-size:9px;color:#e8e8f0;background:#1a1a2e;cursor:pointer">
+            <div style="display:flex;align-items:center;gap:4px">
+              <div style="width:5px;height:5px;border-radius:50%;background:#10b981;flex-shrink:0"></div>
+              <div><div>CTR-001 · HGP</div><div style="font-size:7px;color:#8888aa">Vence 12 Oct 2025</div></div>
+            </div>
+          </div>
+          <div style="padding:4px 6px;border-bottom:1px solid #1a1a2e;font-size:9px;color:#8888aa;cursor:pointer">
+            <div style="display:flex;align-items:center;gap:4px">
+              <div style="width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0"></div>
+              <div><div>CTR-002 · CMN</div><div style="font-size:7px;color:#8888aa">Vence 15 Jun 2025</div></div>
+            </div>
+          </div>
+          <div style="padding:4px 6px;font-size:9px;color:#8888aa;cursor:pointer">
+            <div style="display:flex;align-items:center;gap:4px">
+              <div style="width:5px;height:5px;border-radius:50%;background:#ef4444;flex-shrink:0"></div>
+              <div><div>CTR-003 · IMSS</div><div style="font-size:7px;color:#8888aa">Vencido 02 May 2025</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Right: detail -->
+        <div style="background:#12121f;border:1px solid #7c3aed;border-radius:4px;padding:8px;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div>
+              <div style="font-size:10px;font-weight:600;color:#e8e8f0">CTR-001</div>
+              <div style="font-size:8px;color:#8888aa">Hospital General Privado</div>
+            </div>
+            <div style="background:#10b981;color:#fff;border-radius:10px;padding:2px 6px;font-size:7px;font-weight:600">ACTIVO</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px">
+            <div style="background:#1a1a2e;border-radius:3px;padding:4px">
+              <div style="font-size:7px;color:#8888aa">Inicio</div>
+              <div style="font-size:8px;color:#e8e8f0">01 Oct 2024</div>
+            </div>
+            <div style="background:#1a1a2e;border-radius:3px;padding:4px">
+              <div style="font-size:7px;color:#8888aa">Vencimiento</div>
+              <div style="font-size:8px;color:#10b981">12 Oct 2025</div>
+            </div>
+            <div style="background:#1a1a2e;border-radius:3px;padding:4px">
+              <div style="font-size:7px;color:#8888aa">Monto</div>
+              <div style="font-size:8px;color:#e8e8f0">$120,000</div>
+            </div>
+            <div style="background:#1a1a2e;border-radius:3px;padding:4px">
+              <div style="font-size:7px;color:#8888aa">Tipo</div>
+              <div style="font-size:8px;color:#e8e8f0">Servicios</div>
+            </div>
+          </div>
+          <div style="font-size:7px;color:#8888aa;margin-bottom:2px">Cláusulas clave</div>
+          <div style="font-size:8px;color:#e8e8f0;background:#1a1a2e;border-radius:3px;padding:4px">Renovación automática 30 días antes...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Split: Lista + Detalle</h3>
+      <p>Panel izquierdo con lista scrollable, panel derecho con el detalle del contrato seleccionado. Estilo "cliente de correo". Eficiente para revisar muchos contratos.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:16px">Haz clic en la opción que prefieres, o dime en terminal.</p>

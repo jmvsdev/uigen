@@ -1,0 +1,71 @@
+<h2>Este proyecto es grande — ¿cómo lo dividimos?</h2>
+<p class="subtitle">Migrar todo de una vez arriesga bloquear semanas sin ver resultados. Te propongo dividirlo en fases independientes.</p>
+
+<div class="section">
+  <h3 style="margin-bottom:12px">Las piezas que componen la migración completa:</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#7C3AED;font-weight:600;margin-bottom:4px">① Auth + Login</div>
+      <div style="color:#8888AA">Página /login, sesión JWT, layout protegido</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#7C3AED;font-weight:600;margin-bottom:4px">② Schema Prisma</div>
+      <div style="color:#8888AA">Modelos Contact, Deal, Activity + seed</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#7C3AED;font-weight:600;margin-bottom:4px">③ Shell + Layout</div>
+      <div style="color:#8888AA">Sidebar, navegación SPA, user session</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#3B82F6;font-weight:600;margin-bottom:4px">④ Dashboard</div>
+      <div style="color:#8888AA">KPIs, actividad reciente</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#3B82F6;font-weight:600;margin-bottom:4px">⑤ Contactos</div>
+      <div style="color:#8888AA">Lista, detalle, agregar contacto</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#3B82F6;font-weight:600;margin-bottom:4px">⑥ Pipeline</div>
+      <div style="color:#8888AA">Kanban de deals, drag & drop</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#10B981;font-weight:600;margin-bottom:4px">⑦ Proyectos</div>
+      <div style="color:#8888AA">Gestión de proyectos y tareas</div>
+    </div>
+    <div style="background:#12121F;border:0.5px solid #2A2A45;border-radius:6px;padding:10px">
+      <div style="color:#10B981;font-weight:600;margin-bottom:4px">⑧ Encuestas / Reportes</div>
+      <div style="color:#8888AA">Ya conectado a Prisma parcialmente</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>¿Cómo quieres arrancar?</h3>
+  <div class="options" style="margin-top:10px">
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>Fase 1 ahora: Foundation</h3>
+        <p>Auth + Login + Schema Prisma + Shell con sidebar.<br>
+        <strong>Resultado:</strong> App funcional con login, sidebar real, base de datos lista.<br>
+        Páginas de contenido en fases siguientes.</p>
+      </div>
+    </div>
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>Todo de una vez</h3>
+        <p>Un plan único con las 8 piezas.<br>
+        <strong>Resultado:</strong> App completa, pero el plan será largo y habrá más riesgo de bloquearse.</p>
+      </div>
+    </div>
+    <div class="option" data-choice="c" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>Fase 1: Foundation + Contactos</h3>
+        <p>Auth + Schema + Shell + <strong>página de Contactos</strong> como primera página real.<br>
+        <strong>Resultado:</strong> App con login y la sección más crítica del CRM funcionando.</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,72 @@
+- generic [ref=e3]:
+  - complementary [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: G
+      - generic [ref=e9]:
+        - generic [ref=e10]: Gestum CRM
+        - generic [ref=e11]: Equipos médicos · MX
+    - navigation [ref=e12]:
+      - button "Dashboard" [ref=e13] [cursor=pointer]:
+        - img [ref=e14]
+        - generic [ref=e20]: Dashboard
+      - button "Contactos" [ref=e22] [cursor=pointer]:
+        - img [ref=e23]
+        - generic [ref=e29]: Contactos
+      - button "Pipeline" [ref=e30] [cursor=pointer]:
+        - img [ref=e31]
+        - generic [ref=e36]: Pipeline
+      - button "Proyectos" [ref=e37] [cursor=pointer]:
+        - img [ref=e38]
+        - generic [ref=e41]: Proyectos
+      - button "Encuestas" [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e47]: Encuestas
+      - button "Reportes" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]: Reportes
+    - button "Nuevo deal" [ref=e54] [cursor=pointer]:
+      - img [ref=e55]
+      - text: Nuevo deal
+    - generic [ref=e58]:
+      - generic [ref=e59]: AM
+      - generic [ref=e60]:
+        - generic [ref=e61]: Ana Martínez
+        - generic [ref=e62]: Gerente comercial
+      - button [ref=e63] [cursor=pointer]:
+        - img [ref=e64]
+  - main [ref=e67]:
+    - generic [ref=e270]:
+      - button "Volver a encuestas" [ref=e271] [cursor=pointer]:
+        - img [ref=e272]
+        - text: Volver a encuestas
+      - generic [ref=e275]:
+        - generic [ref=e276]:
+          - heading "Censo hospitales AMM — Validación y contacto 2026" [level=1] [ref=e277]
+          - paragraph [ref=e278]: Formulario de campo para validar el directorio y calificar cada establecimiento como prospecto de ventas.
+        - generic [ref=e279]:
+          - button "Nueva visita" [ref=e280] [cursor=pointer]:
+            - img [ref=e281]
+            - text: Nueva visita
+          - button "Exportar CSV" [ref=e284] [cursor=pointer]:
+            - img [ref=e285]
+            - text: Exportar CSV
+      - generic [ref=e288]:
+        - button "Respuestas" [ref=e289] [cursor=pointer]:
+          - img [ref=e290]
+          - text: Respuestas
+        - button "Analytics" [ref=e294] [cursor=pointer]:
+          - img [ref=e295]
+          - text: Analytics
+        - button "Mapa de calor" [ref=e298] [cursor=pointer]:
+          - img [ref=e299]
+          - text: Mapa de calor
+      - generic [ref=e305]:
+        - generic [ref=e306]:
+          - generic [ref=e307]:
+            - generic [ref=e308]: Respuestas recibidas
+            - generic [ref=e309]: 0 de 229
+          - generic [ref=e313]: Sin respuestas aún.
+        - generic [ref=e315]:
+          - img [ref=e317]
+          - heading "Selecciona una respuesta" [level=3] [ref=e321]
+          - paragraph [ref=e322]: Elige un hospital de la lista para ver sus respuestas.

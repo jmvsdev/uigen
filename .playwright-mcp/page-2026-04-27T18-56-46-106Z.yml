@@ -1,0 +1,156 @@
+- generic [ref=e3]:
+  - complementary [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: G
+      - generic [ref=e9]:
+        - generic [ref=e10]: Gestum CRM
+        - generic [ref=e11]: Equipos médicos · MX
+    - navigation [ref=e12]:
+      - button "Dashboard" [ref=e13] [cursor=pointer]:
+        - img [ref=e14]
+        - generic [ref=e20]: Dashboard
+      - button "Contactos" [ref=e22] [cursor=pointer]:
+        - img [ref=e23]
+        - generic [ref=e29]: Contactos
+      - button "Pipeline" [ref=e30] [cursor=pointer]:
+        - img [ref=e31]
+        - generic [ref=e36]: Pipeline
+      - button "Proyectos" [ref=e37] [cursor=pointer]:
+        - img [ref=e38]
+        - generic [ref=e41]: Proyectos
+      - button "Encuestas" [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e47]: Encuestas
+      - button "Reportes" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]: Reportes
+    - button "Nuevo deal" [ref=e54] [cursor=pointer]:
+      - img [ref=e55]
+      - text: Nuevo deal
+    - generic [ref=e58]:
+      - generic [ref=e59]: AM
+      - generic [ref=e60]:
+        - generic [ref=e61]: Ana Martínez
+        - generic [ref=e62]: Gerente comercial
+      - button [ref=e63] [cursor=pointer]:
+        - img [ref=e64]
+  - main [ref=e67]:
+    - generic [ref=e68]:
+      - generic [ref=e70]:
+        - heading "Dashboard" [level=1] [ref=e71]
+        - paragraph [ref=e72]: Resumen comercial · lunes, 27 de abril de 2026
+      - generic [ref=e73]:
+        - generic [ref=e74]:
+          - generic [ref=e75]: Deals activos
+          - generic [ref=e76]: "0"
+          - generic [ref=e77]: 0 totales
+        - generic [ref=e79]:
+          - generic [ref=e80]: Valor pipeline
+          - generic [ref=e81]: $0
+          - generic [ref=e82]: MXN en curso
+        - generic [ref=e84]:
+          - generic [ref=e85]: Tasa de cierre
+          - generic [ref=e86]: 0%
+          - generic [ref=e87]: 0W · 0L
+        - generic [ref=e89]:
+          - generic [ref=e90]: Nuevos contactos
+          - generic [ref=e91]: "0"
+          - generic [ref=e92]: últimos 30 d
+        - generic [ref=e94]:
+          - generic [ref=e95]: Pendientes
+          - generic [ref=e96]: "9"
+          - generic [ref=e97]: actividades
+      - generic [ref=e99]:
+        - generic [ref=e100]:
+          - generic [ref=e101]:
+            - generic [ref=e102]:
+              - heading "Embudo de conversión" [level=3] [ref=e103]
+              - paragraph [ref=e104]: Deals por etapa del pipeline
+            - button "Ver" [ref=e105] [cursor=pointer]:
+              - text: Ver
+              - img [ref=e106]
+          - img [ref=e110]:
+            - generic [ref=e111]:
+              - 'generic "Prospecto: 0 deals · $0" [ref=e112]'
+              - generic [ref=e113]: Prospecto
+              - generic [ref=e114]: 0 · $0
+              - generic [ref=e115]: 0%
+            - generic [ref=e116]:
+              - 'generic "Calificado: 0 deals · $0" [ref=e117]'
+              - generic [ref=e118]: Calificado
+              - generic [ref=e119]: 0 · $0
+              - generic [ref=e120]: 0%
+            - generic [ref=e121]:
+              - 'generic "Propuesta enviada: 0 deals · $0" [ref=e122]'
+              - generic [ref=e123]: Propuesta enviada
+              - generic [ref=e124]: 0 · $0
+              - generic [ref=e125]: 0%
+            - generic [ref=e126]:
+              - 'generic "Negociación: 0 deals · $0" [ref=e127]'
+              - generic [ref=e128]: Negociación
+              - generic [ref=e129]: 0 · $0
+              - generic [ref=e130]: 0%
+            - generic [ref=e131]:
+              - 'generic "Ganado: 0 deals · $0" [ref=e132]'
+              - generic [ref=e133]: Ganado
+              - generic [ref=e134]: 0 · $0
+              - generic [ref=e135]: 0%
+        - generic [ref=e136]:
+          - generic [ref=e137]:
+            - generic [ref=e138]:
+              - heading "Deals creados por mes" [level=3] [ref=e139]
+              - paragraph [ref=e140]: Últimos 6 meses · 0 deals totales
+            - generic [ref=e141]:
+              - generic [ref=e142]: Conteo
+              - generic [ref=e144]: Valor
+          - generic [ref=e146]:
+            - generic [ref=e147]:
+              - generic [ref=e148]: $0
+              - generic [ref=e149]:
+                - generic "0 deals" [ref=e150]
+                - generic "$0" [ref=e151]
+              - generic [ref=e152]: Nov
+            - generic [ref=e153]:
+              - generic [ref=e154]: $0
+              - generic [ref=e155]:
+                - generic "0 deals" [ref=e156]
+                - generic "$0" [ref=e157]
+              - generic [ref=e158]: Dic
+            - generic [ref=e159]:
+              - generic [ref=e160]: $0
+              - generic [ref=e161]:
+                - generic "0 deals" [ref=e162]
+                - generic "$0" [ref=e163]
+              - generic [ref=e164]: Ene
+            - generic [ref=e165]:
+              - generic [ref=e166]: $0
+              - generic [ref=e167]:
+                - generic "0 deals" [ref=e168]
+                - generic "$0" [ref=e169]
+              - generic [ref=e170]: Feb
+            - generic [ref=e171]:
+              - generic [ref=e172]: $0
+              - generic [ref=e173]:
+                - generic "0 deals" [ref=e174]
+                - generic "$0" [ref=e175]
+              - generic [ref=e176]: Mar
+            - generic [ref=e177]:
+              - generic [ref=e178]: $0
+              - generic [ref=e179]:
+                - generic "0 deals" [ref=e180]
+                - generic "$0" [ref=e181]
+              - generic [ref=e182]: Abr
+      - generic [ref=e183]:
+        - generic [ref=e185]:
+          - heading "Top 5 deals" [level=3] [ref=e186]
+          - button "Pipeline" [ref=e187] [cursor=pointer]:
+            - text: Pipeline
+            - img [ref=e188]
+        - generic [ref=e192]:
+          - heading "Actividad reciente" [level=3] [ref=e193]
+          - generic [ref=e194]: 0/0
+        - generic [ref=e195]:
+          - generic [ref=e196]:
+            - heading "Alertas" [level=3] [ref=e197]
+            - generic [ref=e198]: "0"
+          - generic [ref=e200]: Todo al corriente

@@ -1,0 +1,88 @@
+- generic [ref=e3]:
+  - complementary [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: G
+      - generic [ref=e9]:
+        - generic [ref=e10]: Gestum CRM
+        - generic [ref=e11]: Equipos médicos · MX
+    - navigation [ref=e12]:
+      - button "Dashboard" [ref=e13] [cursor=pointer]:
+        - img [ref=e14]
+        - generic [ref=e20]: Dashboard
+      - button "Contactos" [ref=e22] [cursor=pointer]:
+        - img [ref=e23]
+        - generic [ref=e29]: Contactos
+      - button "Pipeline" [ref=e30] [cursor=pointer]:
+        - img [ref=e31]
+        - generic [ref=e36]: Pipeline
+      - button "Proyectos" [ref=e37] [cursor=pointer]:
+        - img [ref=e38]
+        - generic [ref=e41]: Proyectos
+      - button "Encuestas" [active] [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e47]: Encuestas
+      - button "Reportes" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]: Reportes
+    - button "Nuevo deal" [ref=e54] [cursor=pointer]:
+      - img [ref=e55]
+      - text: Nuevo deal
+    - generic [ref=e58]:
+      - generic [ref=e59]: AM
+      - generic [ref=e60]:
+        - generic [ref=e61]: Ana Martínez
+        - generic [ref=e62]: Gerente comercial
+      - button [ref=e63] [cursor=pointer]:
+        - img [ref=e64]
+  - main [ref=e67]:
+    - generic [ref=e202]:
+      - generic [ref=e203]:
+        - generic [ref=e204]:
+          - heading "Encuestas" [level=1] [ref=e205]
+          - paragraph [ref=e206]: Validación y enriquecimiento de base de hospitales
+        - button "Nueva encuesta" [ref=e208] [cursor=pointer]:
+          - img [ref=e209]
+          - text: Nueva encuesta
+      - generic [ref=e212]:
+        - generic [ref=e213]:
+          - generic [ref=e215]: Encuestas activas
+          - generic [ref=e216]: "1"
+        - generic [ref=e217]:
+          - generic [ref=e219]: Respuestas totales
+          - generic [ref=e220]: "0"
+        - generic [ref=e221]:
+          - generic [ref=e223]: Hospitales contactados
+          - generic [ref=e224]: "229"
+        - generic [ref=e225]:
+          - generic [ref=e227]: Tasa apertura prom.
+          - generic [ref=e228]: 0%
+      - table [ref=e230]:
+        - rowgroup [ref=e231]:
+          - row "Campaña Estado Segmento Fechas Respuestas Acciones" [ref=e232]:
+            - columnheader "Campaña" [ref=e233]
+            - columnheader "Estado" [ref=e234]
+            - columnheader "Segmento" [ref=e235]
+            - columnheader "Fechas" [ref=e236]
+            - columnheader "Respuestas" [ref=e237]
+            - columnheader "Acciones" [ref=e238]
+        - rowgroup [ref=e239]:
+          - row "Censo hospitales AMM — Validación y contacto 2026 Formulario de campo para validar el directorio y calificar cada establecimiento como prospecto de ventas. Activa Hospitales privados AMM · Nuevo León 26-abr → 30-jul 0 / 229 0%" [ref=e240] [cursor=pointer]:
+            - cell "Censo hospitales AMM — Validación y contacto 2026 Formulario de campo para validar el directorio y calificar cada establecimiento como prospecto de ventas." [ref=e241]:
+              - generic [ref=e242]: Censo hospitales AMM — Validación y contacto 2026
+              - generic [ref=e243]: Formulario de campo para validar el directorio y calificar cada establecimiento como prospecto de ventas.
+            - cell "Activa" [ref=e244]:
+              - generic [ref=e245]: Activa
+            - cell "Hospitales privados AMM · Nuevo León" [ref=e246]
+            - cell "26-abr → 30-jul" [ref=e247]
+            - cell "0 / 229 0%" [ref=e248]:
+              - generic [ref=e250]:
+                - generic [ref=e251]: 0 / 229
+                - generic [ref=e252]: 0%
+            - cell [ref=e254]:
+              - generic [ref=e255]:
+                - button "Ver respuestas" [ref=e256]:
+                  - img [ref=e257]
+                - button "Exportar CSV" [ref=e261]:
+                  - img [ref=e262]
+                - button "Archivar" [ref=e265]:
+                  - img [ref=e266]

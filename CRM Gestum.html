@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CRM Gestum</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          app:     '#0D0D14',
+          panel:   '#12121F',
+          card:    '#1A1A2E',
+          border:  '#2A2A45',
+          ink:     '#E8E8F0',
+          muted:   '#8888AA',
+          purple1: '#370850',
+          purple2: '#7C3AED',
+          green1:  '#106335',
+          green2:  '#10B981',
+          blue1:   '#0072CE',
+          blue2:   '#3B82F6',
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  html, body, #root { height: 100%; }
+  body {
+    background: #0D0D14;
+    color: #E8E8F0;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .hairline { border-width: 0.5px; border-style: solid; border-color: #2A2A45; }
+  .hairline-b { border-bottom-width: 0.5px; border-bottom-style: solid; border-bottom-color: #2A2A45; }
+  .hairline-t { border-top-width: 0.5px; border-top-style: solid; border-top-color: #2A2A45; }
+  .hairline-r { border-right-width: 0.5px; border-right-style: solid; border-right-color: #2A2A45; }
+  .hairline-l { border-left-width: 0.5px; border-left-style: solid; border-left-color: #2A2A45; }
+
+  /* scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0D0D14; }
+  ::-webkit-scrollbar-thumb { background: #2A2A45; border-radius: 8px; border: 2px solid #0D0D14; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a5a; }
+
+  /* inputs */
+  input, select, textarea { font-family: inherit; }
+  input::placeholder, textarea::placeholder { color: #6a6a88; }
+
+  /* drag state */
+  .dragging { opacity: 0.4; }
+  .drag-over { background: rgba(124, 58, 237, 0.06) !important; outline: 0.5px dashed #7C3AED; outline-offset: -1px; }
+
+  /* small animations */
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadein 180ms ease-out; }
+  @keyframes slidein-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  .slide-in-left { animation: slidein-left 220ms cubic-bezier(.2,.8,.2,1); }
+
+  /* focus rings */
+  .focus-ring:focus { outline: none; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.35); }
+
+  /* micro-interactions */
+  .card-hover { transition: transform 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out; }
+  .card-hover:hover { transform: translateY(-1px); border-color: #3a3a5a !important; box-shadow: 0 2px 0 rgba(124,58,237,0.12); }
+  .row-hover { transition: background-color 120ms ease-out; }
+  .kpi-hover { transition: transform 160ms ease-out, border-color 160ms ease-out; }
+  .kpi-hover:hover { transform: translateY(-1px); border-color: #3a3a5a !important; }
+  .kpi-hover:hover .kpi-bar { transform: scaleX(1.0); opacity: 1; }
+  .kpi-bar { transform: scaleX(0.4); transform-origin: left; opacity: 0.5; transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 200ms; }
+  .nav-item { transition: background-color 120ms, color 120ms, padding-left 140ms ease-out; }
+  .nav-item:hover { padding-left: 14px; }
+  .icon-btn { transition: color 120ms, background-color 120ms, transform 120ms; }
+  .icon-btn:hover { transform: scale(1.08); }
+
+  /* responsive sidebar */
+  .sidebar-desktop { display: flex; }
+  .sidebar-mobile  { display: none; }
+  .topbar-mobile   { display: none; }
+  @media (max-width: 880px) {
+    .sidebar-desktop { display: none; }
+    .topbar-mobile   { display: flex; }
+    .sidebar-mobile.open { display: flex; }
+  }
+
+  /* print styles */
+  @media print {
+    @page { size: A4 landscape; margin: 15mm; }
+    body { background: #fff !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .sidebar-desktop, .topbar-mobile { display: none !important; }
+    #root { display: block !important; }
+    main { overflow: visible !important; }
+    .report-section { break-inside: avoid; border: 1px solid #ddd !important; background: #fff !important; color: #000 !important; }
+    .bg-card, .bg-panel, .bg-app { background: #fff !important; }
+    .text-ink, .text-muted { color: #333 !important; }
+    .hairline, .hairline-b, .hairline-t { border-color: #ddd !important; }
+  }
+</style>
+</head>
+<body class="bg-app text-ink">
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="src/data.jsx?v=2"></script>
+  <script type="text/babel" src="src/projects_data.jsx?v=2"></script>
+  <script type="text/babel" src="src/primitives.jsx?v=2"></script>
+  <script type="text/babel" src="src/dashboard.jsx?v=2"></script>
+  <script type="text/babel" src="src/contacts.jsx?v=2"></script>
+  <script type="text/babel" src="src/pipeline.jsx?v=2"></script>
+  <script type="text/babel" src="src/deal_form.jsx?v=2"></script>
+  <script type="text/babel" src="src/projects_tabs.jsx?v=2"></script>
+  <script type="text/babel" src="src/projects.jsx?v=2"></script>
+  <script type="text/babel" src="src/surveys.jsx?v=2"></script>
+  <script type="text/babel" src="src/reports.jsx?v=2"></script>
+  <script type="text/babel" src="src/app.jsx?v=2"></script>
+</body>
+</html>

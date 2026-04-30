@@ -1,0 +1,233 @@
+<h2>Diseño UI — Módulo de Contratos (4 pestañas)</h2>
+<p class="subtitle">Mockup completo. Revisa estructura, colores de semáforo y distribución de KPIs.</p>
+
+<!-- TAB MOCKUP CONTAINER -->
+<div style="background:#0d0d14;border:1px solid #2a2a45;border-radius:10px;overflow:hidden;margin-top:12px;font-family:Inter,sans-serif">
+
+  <!-- Page header -->
+  <div style="padding:16px 20px 0;border-bottom:1px solid #2a2a45">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div style="font-size:16px;font-weight:600;color:#e8e8f0">Contratos</div>
+        <div style="font-size:11px;color:#8888aa">Gestión y seguimiento de contratos comerciales</div>
+      </div>
+      <button style="background:linear-gradient(135deg,#7c3aed,#370850);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer">+ Nuevo contrato</button>
+    </div>
+    <!-- Tabs -->
+    <div style="display:flex;gap:0">
+      <div style="padding:8px 16px;font-size:12px;font-weight:500;color:#e8e8f0;border-bottom:2px solid #7c3aed;margin-bottom:-1px">📊 Dashboard</div>
+      <div style="padding:8px 16px;font-size:12px;color:#8888aa;border-bottom:2px solid transparent">📋 Contratos</div>
+      <div style="padding:8px 16px;font-size:12px;color:#8888aa;border-bottom:2px solid transparent">
+        ⏰ Por vencer
+        <span style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:600;margin-left:4px">3</span>
+      </div>
+      <div style="padding:8px 16px;font-size:12px;color:#8888aa;border-bottom:2px solid transparent">📈 Reportes</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: DASHBOARD -->
+  <div style="padding:16px 20px">
+
+    <!-- KPI Row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+        <div style="font-size:10px;color:#8888aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Contratos activos</div>
+        <div style="font-size:26px;font-weight:700;color:#10b981">24</div>
+        <div style="font-size:10px;color:#8888aa;margin-top:2px">de 30 totales</div>
+      </div>
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+        <div style="font-size:10px;color:#8888aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Valor vigente</div>
+        <div style="font-size:26px;font-weight:700;color:#7c3aed">$4.2M</div>
+        <div style="font-size:10px;color:#8888aa;margin-top:2px">MXN total</div>
+      </div>
+      <div style="background:#12121f;border:1px solid #f59e0b33;border-radius:8px;padding:14px">
+        <div style="font-size:10px;color:#8888aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Por vencer &lt;30d</div>
+        <div style="font-size:26px;font-weight:700;color:#f59e0b">6</div>
+        <div style="font-size:10px;color:#f59e0b;margin-top:2px">⚠ Atención requerida</div>
+      </div>
+      <div style="background:#12121f;border:1px solid #ef444433;border-radius:8px;padding:14px">
+        <div style="font-size:10px;color:#8888aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Vencidos sin renovar</div>
+        <div style="font-size:26px;font-weight:700;color:#ef4444">3</div>
+        <div style="font-size:10px;color:#ef4444;margin-top:2px">🔴 Acción urgente</div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+
+      <!-- Por tipo -->
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+        <div style="font-size:11px;font-weight:500;color:#e8e8f0;margin-bottom:12px">Distribución por tipo</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#e8e8f0;margin-bottom:3px"><span>Servicios</span><span style="color:#8888aa">12 · $1.8M</span></div>
+            <div style="background:#2a2a45;border-radius:2px;height:6px"><div style="background:#7c3aed;width:65%;height:100%;border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#e8e8f0;margin-bottom:3px"><span>Suministros</span><span style="color:#8888aa">8 · $1.1M</span></div>
+            <div style="background:#2a2a45;border-radius:2px;height:6px"><div style="background:#3b82f6;width:45%;height:100%;border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#e8e8f0;margin-bottom:3px"><span>Arrendamiento</span><span style="color:#8888aa">7 · $0.9M</span></div>
+            <div style="background:#2a2a45;border-radius:2px;height:6px"><div style="background:#10b981;width:38%;height:100%;border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#e8e8f0;margin-bottom:3px"><span>Consultoría</span><span style="color:#8888aa">3 · $0.4M</span></div>
+            <div style="background:#2a2a45;border-radius:2px;height:6px"><div style="background:#f59e0b;width:20%;height:100%;border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Por estado (donut simulado) -->
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+        <div style="font-size:11px;font-weight:500;color:#e8e8f0;margin-bottom:12px">Estado del portafolio</div>
+        <!-- Simulated donut via conic-gradient -->
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:70px;height:70px;border-radius:50%;background:conic-gradient(#10b981 0% 60%, #f59e0b 60% 80%, #ef4444 80% 90%, #3b82f6 90% 100%);flex-shrink:0;position:relative">
+            <div style="position:absolute;inset:12px;background:#12121f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#e8e8f0">30</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#e8e8f0"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block"></span>Activo <span style="color:#8888aa">24</span></div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#e8e8f0"><span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;display:inline-block"></span>Renovación <span style="color:#8888aa">2</span></div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#e8e8f0"><span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block"></span>Por renovar <span style="color:#8888aa">1</span></div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#e8e8f0"><span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block"></span>Vencido <span style="color:#8888aa">3</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top clientes -->
+      <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+        <div style="font-size:11px;font-weight:500;color:#e8e8f0;margin-bottom:12px">Top clientes por valor</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="width:22px;height:22px;border-radius:50%;background:#370850;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#7c3aed">HG</div>
+              <span style="font-size:10px;color:#e8e8f0">Hosp. General</span>
+            </div>
+            <span style="font-size:10px;color:#7c3aed;font-weight:600">$820k</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="width:22px;height:22px;border-radius:50%;background:#0a2a20;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#10b981">CM</div>
+              <span style="font-size:10px;color:#e8e8f0">CMN</span>
+            </div>
+            <span style="font-size:10px;color:#7c3aed;font-weight:600">$650k</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="width:22px;height:22px;border-radius:50%;background:#001a33;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#3b82f6">IM</div>
+              <span style="font-size:10px;color:#e8e8f0">IMSS</span>
+            </div>
+            <span style="font-size:10px;color:#7c3aed;font-weight:600">$580k</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="width:22px;height:22px;border-radius:50%;background:#1a1500;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#f59e0b">SS</div>
+              <span style="font-size:10px;color:#e8e8f0">Secretaría Salud</span>
+            </div>
+            <span style="font-size:10px;color:#7c3aed;font-weight:600">$420k</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEMÁFORO ROW: últimos vencimientos -->
+    <div style="background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+      <div style="font-size:11px;font-weight:500;color:#e8e8f0;margin-bottom:10px">Semaforización — próximas fechas críticas</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <!-- ROJO -->
+        <div style="background:#1a0a0a;border:1px solid #ef444455;border-radius:6px;padding:10px">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444"></div>
+            <span style="font-size:10px;font-weight:600;color:#ef4444">URGENTE &lt;30 días</span>
+          </div>
+          <div style="font-size:10px;color:#e8e8f0;font-weight:500">CTR-003 · IMSS</div>
+          <div style="font-size:9px;color:#ef4444;margin-top:2px">Vence en 8 días</div>
+        </div>
+        <div style="background:#1a0a0a;border:1px solid #ef444455;border-radius:6px;padding:10px">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444"></div>
+            <span style="font-size:10px;font-weight:600;color:#ef4444">URGENTE &lt;30 días</span>
+          </div>
+          <div style="font-size:10px;color:#e8e8f0;font-weight:500">CTR-007 · HGP</div>
+          <div style="font-size:9px;color:#ef4444;margin-top:2px">Vence en 21 días</div>
+        </div>
+        <!-- AMARILLO -->
+        <div style="background:#1a1200;border:1px solid #f59e0b55;border-radius:6px;padding:10px">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 6px #f59e0b"></div>
+            <span style="font-size:10px;font-weight:600;color:#f59e0b">REVISAR 30–60 días</span>
+          </div>
+          <div style="font-size:10px;color:#e8e8f0;font-weight:500">CTR-002 · CMN</div>
+          <div style="font-size:9px;color:#f59e0b;margin-top:2px">Vence en 47 días</div>
+        </div>
+        <!-- VERDE -->
+        <div style="background:#0a1a0f;border:1px solid #10b98155;border-radius:6px;padding:10px">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#10b981"></div>
+            <span style="font-size:10px;font-weight:600;color:#10b981">AL DÍA &gt;60 días</span>
+          </div>
+          <div style="font-size:10px;color:#e8e8f0;font-weight:500">CTR-001 · HGP</div>
+          <div style="font-size:9px;color:#10b981;margin-top:2px">Vence en 166 días</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end dashboard tab -->
+
+  <!-- TAB 2 PREVIEW (mini) -->
+  <div style="margin:0 20px 16px;background:#12121f;border:1px solid #2a2a45;border-radius:8px;padding:14px">
+    <div style="font-size:11px;font-weight:500;color:#e8e8f0;margin-bottom:10px">Pestaña "Contratos" — tabla con búsqueda + filtros</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <div style="flex:1;background:#1a1a2e;border:1px solid #2a2a45;border-radius:5px;padding:6px 10px;font-size:10px;color:#8888aa">🔍 Buscar por número, cliente, tipo...</div>
+      <div style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:5px;padding:6px 10px;font-size:10px;color:#8888aa">Tipo ▾</div>
+      <div style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:5px;padding:6px 10px;font-size:10px;color:#8888aa">Estado ▾</div>
+      <div style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:5px;padding:6px 10px;font-size:10px;color:#8888aa">Responsable ▾</div>
+    </div>
+    <div style="display:grid;grid-template-columns:10px 1fr 120px 100px 80px 80px;gap:6px;padding:6px 8px;background:#1a1a2e;border-radius:4px;font-size:9px;color:#8888aa;text-transform:uppercase;letter-spacing:.06em">
+      <div></div><div>Contrato / Cliente</div><div>Fechas</div><div>Tipo</div><div>Monto</div><div>Estado</div>
+    </div>
+    <div style="display:grid;grid-template-columns:10px 1fr 120px 100px 80px 80px;gap:6px;padding:7px 8px;border-bottom:1px solid #1a1a2e;font-size:10px;color:#e8e8f0;align-items:center">
+      <div style="width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 5px #ef4444"></div>
+      <div><div style="font-weight:500">CTR-003</div><div style="font-size:9px;color:#8888aa">IMSS — Zona Norte</div></div>
+      <div style="font-size:9px"><div style="color:#8888aa">01 May 24</div><div style="color:#ef4444">02 May 25</div></div>
+      <div style="font-size:9px">Arrendamiento</div>
+      <div style="font-size:10px;font-weight:600">$200,000</div>
+      <div><span style="background:#ef444422;color:#ef4444;border-radius:4px;padding:2px 6px;font-size:9px">Vencido</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:10px 1fr 120px 100px 80px 80px;gap:6px;padding:7px 8px;border-bottom:1px solid #1a1a2e;font-size:10px;color:#e8e8f0;align-items:center">
+      <div style="width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 5px #f59e0b"></div>
+      <div><div style="font-weight:500">CTR-002</div><div style="font-size:9px;color:#8888aa">CMN — Monterrey</div></div>
+      <div style="font-size:9px"><div style="color:#8888aa">15 Jun 24</div><div style="color:#f59e0b">15 Jun 25</div></div>
+      <div style="font-size:9px">Suministros</div>
+      <div style="font-size:10px;font-weight:600">$85,000</div>
+      <div><span style="background:#f59e0b22;color:#f59e0b;border-radius:4px;padding:2px 6px;font-size:9px">Activo</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:10px 1fr 120px 100px 80px 80px;gap:6px;padding:7px 8px;font-size:10px;color:#e8e8f0;align-items:center">
+      <div style="width:8px;height:8px;border-radius:50%;background:#10b981"></div>
+      <div><div style="font-weight:500">CTR-001</div><div style="font-size:9px;color:#8888aa">HGP — San Pedro</div></div>
+      <div style="font-size:9px"><div style="color:#8888aa">01 Oct 24</div><div style="color:#10b981">12 Oct 25</div></div>
+      <div style="font-size:9px">Servicios</div>
+      <div style="font-size:10px;font-weight:600">$120,000</div>
+      <div><span style="background:#10b98122;color:#10b981;border-radius:4px;padding:2px 6px;font-size:9px">Activo</span></div>
+    </div>
+  </div>
+
+  <!-- BANNER DE ALERTA (preview) -->
+  <div style="margin:0 20px 16px;background:#1a0a0a;border:1px solid #ef444455;border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:16px">🔴</span>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:#ef4444">3 contratos requieren atención inmediata</div>
+        <div style="font-size:10px;color:#8888aa">2 vencen en menos de 30 días · 1 ya venció sin renovar</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button style="background:#ef4444;color:#fff;border:none;border-radius:5px;padding:5px 12px;font-size:10px;cursor:pointer">Ver contratos</button>
+      <button style="background:transparent;color:#8888aa;border:1px solid #2a2a45;border-radius:5px;padding:5px 10px;font-size:10px;cursor:pointer">✕</button>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:12px">¿El diseño visual se ve bien? ¿Ajustes en colores, KPIs o estructura de la tabla?</p>

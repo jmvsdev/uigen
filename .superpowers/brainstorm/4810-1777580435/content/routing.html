@@ -1,0 +1,52 @@
+<h2>¿Cómo navegas entre secciones?</h2>
+<p class="subtitle">Esto define la URL en el navegador y cómo se carga cada página</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>SPA — una sola URL</h3>
+      <p>La URL siempre es <code>/</code>. El sidebar cambia la vista sin recargar.<br>
+      Igual que ahora, solo con Next.js debajo.</p>
+      <div class="mockup" style="margin-top:10px">
+        <div class="mockup-body" style="display:flex;gap:0;height:120px;padding:0">
+          <div style="width:120px;background:#12121F;padding:10px;font-size:11px;color:#8888AA">
+            <div style="color:#E8E8F0;font-weight:600;margin-bottom:8px">Gestum</div>
+            <div style="background:#1f1f33;color:#E8E8F0;padding:4px 8px;border-radius:4px;margin-bottom:4px">Dashboard</div>
+            <div style="padding:4px 8px;margin-bottom:4px">Contactos</div>
+            <div style="padding:4px 8px;margin-bottom:4px">Pipeline</div>
+          </div>
+          <div style="flex:1;padding:12px;font-size:11px;color:#8888AA">
+            <div style="font-size:10px;color:#3B82F6;margin-bottom:6px">🔗 localhost:3000/</div>
+            <div style="color:#E8E8F0;font-weight:600">Dashboard</div>
+            <div style="margin-top:4px;opacity:.6">← misma URL siempre</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Rutas reales — URL por sección</h3>
+      <p>Cada sección tiene su propia URL: <code>/dashboard</code>, <code>/contacts</code>, <code>/pipeline</code>.<br>
+      El botón de atrás funciona, puedes compartir links directos.</p>
+      <div class="mockup" style="margin-top:10px">
+        <div class="mockup-body" style="display:flex;gap:0;height:120px;padding:0">
+          <div style="width:120px;background:#12121F;padding:10px;font-size:11px;color:#8888AA">
+            <div style="color:#E8E8F0;font-weight:600;margin-bottom:8px">Gestum</div>
+            <div style="background:#1f1f33;color:#E8E8F0;padding:4px 8px;border-radius:4px;margin-bottom:4px">Dashboard</div>
+            <div style="padding:4px 8px;margin-bottom:4px">Contactos</div>
+            <div style="padding:4px 8px;margin-bottom:4px">Pipeline</div>
+          </div>
+          <div style="flex:1;padding:12px;font-size:11px;color:#8888AA">
+            <div style="font-size:10px;color:#10B981;margin-bottom:6px">🔗 localhost:3000/contacts</div>
+            <div style="color:#E8E8F0;font-weight:600">Contactos</div>
+            <div style="margin-top:4px;opacity:.6">← URL única por sección</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
