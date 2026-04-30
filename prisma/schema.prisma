@@ -20,9 +20,12 @@ model User {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  projects    Project[]
-  submissions SurveySubmission[]
-  locations   SurveyorLocation[]
+  projects           Project[]
+  submissions        SurveySubmission[]
+  locations          SurveyorLocation[]
+  contactsAsSeller   Contact[]  @relation("ContactSeller")
+  dealsAsSeller      Deal[]     @relation("DealSeller")
+  activitiesAsSeller Activity[] @relation("ActivitySeller")
 }
 
 model Project {
@@ -151,4 +154,68 @@ model Lead {
   updatedAt    DateTime @updatedAt
 
   submission   SurveySubmission @relation(fields: [submissionId], references: [id])
+}
+
+// ─── CRM Models ───────────────────────────────────────────────────────────────
+
+model Contact {
+  id               String     @id @default(cuid())
+  institution      String
+  type             String     // "Hospital privado" | "Clínica" | "Consultorio"
+  city             String
+  phone            String     @default("")
+  email            String     @default("")
+  address          String     @default("")
+  contactName      String     @default("")
+  contactTitle     String     @default("")
+  source           String     @default("Directorio AMM")
+  nivelAtencion    String     @default("")
+  urgency          String     @default("sin calificar")
+  currentEquipment String     @default("[]")
+  beds             Int?
+  budgetMx         Int?
+  decisionMaker    String?
+  validado         Boolean?
+  cluster          Int?
+  consecutivo      Int?
+  firstContact     DateTime?
+  lastContact      DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  seller           User?      @relation("ContactSeller", fields: [sellerId], references: [id])
+  sellerId         String?
+  deals            Deal[]
+  activities       Activity[]
+}
+
+model Deal {
+  id          String    @id @default(cuid())
+  stage       String    @default("prospect")
+  amount      Float
+  probability Int       @default(10)
+  equipment   String    @default("[]")
+  notes       String    @default("")
+  daysInStage Int       @default(0)
+  closingDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  contact     Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contactId   String
+  seller      User?     @relation("DealSeller", fields: [sellerId], references: [id])
+  sellerId    String?
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  type      String   // "call" | "email" | "visit" | "note"
+  date      DateTime
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contactId String
+  seller    User?    @relation("ActivitySeller", fields: [sellerId], references: [id])
+  sellerId  String?
 }
