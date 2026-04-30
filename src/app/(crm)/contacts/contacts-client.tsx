@@ -1,0 +1,151 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import Link from 'next/link'
+import { Icon } from '@/components/ui/icon'
+import { Chip, URGENCY_COLORS } from '@/components/ui/chip'
+
+type ContactRow = {
+  id: string
+  institution: string
+  type: string
+  city: string
+  phone: string
+  urgency: string
+  lastContact: Date | null
+}
+
+const CITIES = [
+  'Apodaca', 'Cadereyta Jiménez', 'García', 'General Escobedo',
+  'Guadalupe', 'Juárez', 'Monterrey', 'San Nicolás de los Garza',
+  'San Pedro Garza García', 'Santa Catarina', 'Santiago',
+]
+
+const TYPES = ['Hospital privado', 'Clínica', 'Consultorio']
+
+function formatDate(d: Date | null): string {
+  if (!d) return '—'
+  const now = new Date()
+  const diff = Math.floor((now.getTime() - new Date(d).getTime()) / 86400000)
+  if (diff === 0) return 'hoy'
+  if (diff === 1) return 'ayer'
+  if (diff < 7) return `hace ${diff} días`
+  return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+}
+
+export function ContactsClient({
+  contacts,
+  onAdd,
+}: {
+  contacts: ContactRow[]
+  onAdd: () => void
+}) {
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [cityFilter, setCityFilter] = useState('')
+
+  const filtered = useMemo(() => {
+    return contacts.filter(c => {
+      if (typeFilter && c.type !== typeFilter) return false
+      if (cityFilter && c.city !== cityFilter) return false
+      if (search && !c.institution.toLowerCase().includes(search.toLowerCase())) return false
+      return true
+    })
+  }, [contacts, typeFilter, cityFilter, search])
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="px-6 py-4 flex items-center justify-between" style={{ borderBottom: '0.5px solid #2A2A45' }}>
+        <div>
+          <h1 className="text-[16px] font-semibold">Contactos</h1>
+          <p className="text-[11px] text-muted mt-0.5">{filtered.length} de {contacts.length} instituciones</p>
+        </div>
+        <button onClick={onAdd}
+          className="flex items-center gap-1.5 bg-purple2 hover:bg-[#8B4DF2] text-white
+            rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-colors">
+          <Icon name="plus" size={14} />
+          Agregar
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className="px-6 py-2.5 flex items-center gap-2 flex-wrap" style={{ borderBottom: '0.5px solid #2A2A45' }}>
+        <div className="relative">
+          <Icon name="search" size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Buscar institución..."
+            className="pl-7 pr-3 py-1.5 bg-card border border-border/50 rounded-lg text-[12px]
+              text-ink placeholder:text-muted/60 focus:outline-none focus:border-purple2/50 w-52"
+          />
+        </div>
+
+        <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
+          className="bg-card border border-border/50 rounded-lg px-2.5 py-1.5 text-[12px]
+            text-muted focus:outline-none focus:border-purple2/50">
+          <option value="">Todos los tipos</option>
+          {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+
+        <select value={cityFilter} onChange={e => setCityFilter(e.target.value)}
+          className="bg-card border border-border/50 rounded-lg px-2.5 py-1.5 text-[12px]
+            text-muted focus:outline-none focus:border-purple2/50">
+          <option value="">Todas las ciudades</option>
+          {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+
+        {(typeFilter || cityFilter || search) && (
+          <button onClick={() => { setTypeFilter(''); setCityFilter(''); setSearch('') }}
+            className="text-[11px] text-muted hover:text-ink flex items-center gap-1">
+            <Icon name="x" size={12} /> Limpiar
+          </button>
+        )}
+      </div>
+
+      {/* Table */}
+      <div className="flex-1 overflow-y-auto">
+        {/* Header row */}
+        <div className="grid grid-cols-[2fr_1fr_1fr_120px_80px] px-6 py-2 text-[10px] text-muted uppercase tracking-wider"
+          style={{ borderBottom: '0.5px solid #2A2A45' }}>
+          <div>Institución</div>
+          <div>Ciudad</div>
+          <div>Urgencia</div>
+          <div>Último contacto</div>
+          <div></div>
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="flex items-center justify-center py-20 text-muted text-sm">
+            Sin resultados para los filtros actuales
+          </div>
+        )}
+
+        {filtered.map(c => (
+          <div key={c.id}
+            className="grid grid-cols-[2fr_1fr_1fr_120px_80px] px-6 py-3 items-center hover:bg-[#12121F] transition-colors"
+            style={{ borderBottom: '0.5px solid #1A1A2E' }}>
+            <div>
+              <div className="text-[12.5px] font-medium truncate pr-4">{c.institution}</div>
+              <div className="text-[10.5px] text-muted mt-0.5">{c.type}</div>
+            </div>
+            <div className="text-[12px] text-muted">{c.city}</div>
+            <div>
+              <Chip color={URGENCY_COLORS[c.urgency] ?? '#8888AA'}>
+                {c.urgency}
+              </Chip>
+            </div>
+            <div className="text-[11px] text-muted">{formatDate(c.lastContact)}</div>
+            <div>
+              <Link href={`/contacts/${c.id}`}
+                className="text-[11.5px] text-purple2 hover:text-[#8B4DF2] font-medium">
+                Ver →
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
