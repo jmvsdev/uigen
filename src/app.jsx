@@ -58,11 +58,12 @@ function appReducer(state, action) {
 function App() {
   const { CRMData } = window;
   const [state, dispatch] = useReducer(appReducer, {
-    contacts: CRMData.CONTACTS,
-    deals:    CRMData.DEALS,
-    activities: CRMData.ACTIVITIES,
-    surveys:  CRMData.SURVEYS,
-    projects: CRMData.PROJECTS,
+    contacts:  CRMData.CONTACTS,
+    deals:     CRMData.DEALS,
+    activities:CRMData.ACTIVITIES,
+    surveys:   CRMData.SURVEYS,
+    projects:  CRMData.PROJECTS,
+    contracts: CRMData.CONTRACTS,
   });
 
   const [route, setRoute] = useStateA('dashboard');
@@ -71,6 +72,10 @@ function App() {
   const [newDealOpen, setNewDealOpen] = useStateA(false);
   const [newDealStage, setNewDealStage] = useStateA('prospect');
   const [mobileNav, setMobileNav] = useStateA(false);
+  const [bannerVisible, setBannerVisible] = useStateA(true);
+
+  const { semaforo } = window.CRMData;
+  const contractBadges = { contracts: state.contracts.filter(c => semaforo(c) === 'rojo').length };
 
   const nav = (r) => { setRoute(r); setOpenContact(null); setOpenDeal(null); setMobileNav(false); };
   const showNewDeal = (stage='prospect') => { setNewDealStage(stage); setNewDealOpen(true); };
@@ -79,7 +84,7 @@ function App() {
     <div className="flex flex-col md:flex-row h-full bg-app text-ink">
       {/* Desktop sidebar */}
       <div className="sidebar-desktop">
-        <Sidebar route={route} onNav={nav} onNewDeal={()=>showNewDeal()}/>
+        <Sidebar route={route} onNav={nav} onNewDeal={()=>showNewDeal()} badges={contractBadges}/>
       </div>
 
       {/* Mobile top bar */}
@@ -101,11 +106,22 @@ function App() {
       {mobileNav && (
         <div className="fixed inset-0 z-40 flex" style={{background:'rgba(5,5,12,0.65)'}} onClick={()=>setMobileNav(false)}>
           <div className="w-[260px] bg-panel h-full slide-in-left hairline-r" onClick={(e)=>e.stopPropagation()}>
-            <Sidebar route={route} onNav={nav} onNewDeal={()=>{showNewDeal(); setMobileNav(false);}} onClose={()=>setMobileNav(false)}/>
+            <Sidebar route={route} onNav={nav} onNewDeal={()=>{showNewDeal(); setMobileNav(false);}} onClose={()=>setMobileNav(false)} badges={contractBadges}/>
           </div>
         </div>
       )}
 
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+      {bannerVisible && contractBadges.contracts > 0 && (
+        <div className="flex items-center gap-3 px-4 py-2.5 text-[12px]"
+             style={{ background: '#EF444420', borderBottom: '1px solid #EF444440' }}>
+          <span style={{ color: '#EF4444' }} className="font-semibold">⚠ {contractBadges.contracts} contrato{contractBadges.contracts > 1 ? 's' : ''} por vencer</span>
+          <span className="text-muted">Revisa la sección de Contratos para más detalles.</span>
+          <button onClick={() => setBannerVisible(false)} className="ml-auto text-muted hover:text-ink">
+            <Icon name="x" size={13}/>
+          </button>
+        </div>
+      )}
       <main className="flex-1 min-w-0 overflow-y-auto">
         {route === 'dashboard' && <Dashboard state={state}
           onOpenContact={(id)=>setOpenContact(id)}
@@ -118,6 +134,7 @@ function App() {
           onNewDeal={(stage)=>showNewDeal(stage)}/>}
         {route === 'projects'  && <Projects state={state} dispatch={dispatch}
           onOpenContact={(id)=>setOpenContact(id)}/>}
+        {route === 'contracts' && <Contracts state={state} dispatch={dispatch}/>}
         {route === 'surveys'   && <Surveys state={state} dispatch={dispatch}/>}
         {route === 'reports'   && <Reports state={state}/>}
       </main>
@@ -135,15 +152,17 @@ function App() {
       <NewDealModal open={newDealOpen} onClose={()=>setNewDealOpen(false)}
         state={state} initialStage={newDealStage}
         onCreate={(d)=>{ dispatch({ type:'ADD_DEAL', deal:d }); setNewDealOpen(false); setRoute('pipeline'); }}/>
+      </div>
     </div>
   );
 }
 
-function Sidebar({ route, onNav, onNewDeal, onClose }) {
+function Sidebar({ route, onNav, onNewDeal, onClose, badges = {} }) {
   const items = [
     { id:'dashboard', label:'Dashboard', icon:'dashboard' },
     { id:'contacts',  label:'Contactos', icon:'contacts' },
     { id:'pipeline',  label:'Pipeline',  icon:'pipeline' },
+    { id:'contracts', label:'Contratos', icon:'contracts' },
     { id:'projects',  label:'Proyectos', icon:'projects' },
     { id:'surveys',   label:'Encuestas', icon:'surveys' },
     { id:'reports',   label:'Reportes',  icon:'bars' },
@@ -171,7 +190,12 @@ function Sidebar({ route, onNav, onNewDeal, onClose }) {
                 : 'text-muted hover:text-ink hover:bg-[#17172a]'}`}>
             <Icon name={it.icon} size={15}/>
             <span>{it.label}</span>
-            {route===it.id && <span className="ml-auto w-1 h-4 rounded-full bg-purple2"/>}
+            {badges[it.id] > 0 && (
+              <span className="ml-auto bg-[#EF4444] text-white rounded-full text-[9px] font-bold min-w-[15px] h-[15px] flex items-center justify-center px-1">
+                {badges[it.id]}
+              </span>
+            )}
+            {route===it.id && !badges[it.id] && <span className="ml-auto w-1 h-4 rounded-full bg-purple2"/>}
           </button>
         ))}
       </nav>
@@ -192,4 +216,3 @@ function Sidebar({ route, onNav, onNewDeal, onClose }) {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
