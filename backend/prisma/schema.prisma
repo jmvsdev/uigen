@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id               String    @id @default(cuid())
+  institution      String
+  type             String?
+  city             String?
+  phone            String?
+  email            String?
+  www              String?
+  address          String?
+  name             String?
+  title            String?
+  sellerId         String?
+  source           String?
+  firstContact     DateTime? @db.Date
+  lastContact      DateTime? @db.Date
+  beds             Int?
+  budgetMx         BigInt?
+  decisionMaker    String?
+  urgency          String    @default("sin calificar")
+  currentEquipment String[]
+  nivelAtencion    String?
+  cluster          Int?
+  consecutivo      Int?
+  validado         Boolean?
+  createdAt        DateTime  @default(now())
+
+  opportunities Opportunity[]
+  contracts     Contract[]
+  activities    Activity[]
+}
+
+model Opportunity {
+  id          String    @id @default(cuid())
+  name        String
+  contactId   String?
+  institution String?
+  equipment   String[]
+  value       BigInt    @default(0)
+  probability Int       @default(10)
+  closeDate   DateTime? @db.Date
+  stage       String    @default("prospect")
+  sellerId    String?
+  daysInStage Int       @default(0)
+  notes       String?
+  createdAt   DateTime  @default(now())
+
+  contact    Contact?   @relation(fields: [contactId], references: [id])
+  activities Activity[]
+}
+
+model Contract {
+  id            String    @id @default(cuid())
+  numero        String?
+  clienteId     String?
+  clienteNombre String?
+  tipo          String?
+  estado        String    @default("Activo")
+  fechaInicio   DateTime? @db.Date
+  fechaVence    DateTime? @db.Date
+  monto         BigInt    @default(0)
+  moneda        String    @default("MXN")
+  responsable   String?
+  clausulas     String?
+  notas         String?
+  createdAt     DateTime  @default(now())
+
+  cliente Contact? @relation(fields: [clienteId], references: [id])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  contactId String?
+  dealId    String?
+  type      String
+  date      DateTime @default(now())
+  sellerId  String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  contact Contact?     @relation(fields: [contactId], references: [id])
+  deal    Opportunity? @relation(fields: [dealId], references: [id])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("agent")
+  createdAt DateTime @default(now())
+}
