@@ -119,6 +119,7 @@
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
   <script type="text/babel" src="src/api.jsx?v=1"></script>
+  <script type="text/babel" src="src/login.jsx?v=1"></script>
   <script type="text/babel" src="src/data.jsx?v=2"></script>
   <script type="text/babel" src="src/contracts_data.jsx?v=1"></script>
   <script type="text/babel" src="src/projects_data.jsx?v=2"></script>
@@ -134,5 +135,20 @@
   <script type="text/babel" src="src/contracts_tabs.jsx?v=1"></script>
   <script type="text/babel" src="src/contracts.jsx?v=1"></script>
   <script type="text/babel" src="src/app.jsx?v=2"></script>
+  <script type="text/babel">
+    function Root() {
+      const stored = localStorage.getItem('crm_user');
+      const [user, setUser] = React.useState(() => {
+        try { return stored ? JSON.parse(stored) : null; } catch { return null; }
+      });
+
+      if (!user) {
+        return <LoginPage onLogin={(u) => setUser(u)} />;
+      }
+      return <App />;
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+  </script>
 </body>
 </html>
