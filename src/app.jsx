@@ -51,6 +51,13 @@ function appReducer(state, action) {
           : p
       ),
     };
+    case 'LOAD_ALL': return {
+      ...state,
+      contacts:   action.contacts   ?? state.contacts,
+      deals:      action.deals      ?? state.deals,
+      activities: action.activities ?? state.activities,
+      contracts:  action.contracts  ?? state.contracts,
+    };
     default: return state;
   }
 }
@@ -73,6 +80,66 @@ function App() {
   const [newDealStage, setNewDealStage] = useStateA('prospect');
   const [mobileNav, setMobileNav] = useStateA(false);
   const [bannerVisible, setBannerVisible] = useStateA(true);
+
+  useEffectA(() => {
+    if (!window.API) return;
+    Promise.all([
+      window.API.get('/api/contacts'),
+      window.API.get('/api/opportunities'),
+      window.API.get('/api/activities'),
+      window.API.get('/api/contracts'),
+    ]).then(([contacts, deals, activities, contracts]) => {
+      dispatch({ type: 'LOAD_ALL', contacts, deals, activities, contracts });
+    }).catch(err => console.warn('API no disponible, usando datos locales:', err));
+  }, []);
+
+  const apiDispatch = async (action) => {
+    if (!window.API) { dispatch(action); return; }
+    try {
+      switch (action.type) {
+        case 'ADD_CONTACT': {
+          const saved = await window.API.post('/api/contacts', action.contact);
+          dispatch({ ...action, contact: saved });
+          break;
+        }
+        case 'ADD_DEAL': {
+          const saved = await window.API.post('/api/opportunities', action.deal);
+          dispatch({ ...action, deal: saved });
+          break;
+        }
+        case 'MOVE_DEAL': {
+          await window.API.put(`/api/opportunities/${action.dealId}`, { stage: action.stage, probability: action.probability, daysInStage: 0 });
+          dispatch(action);
+          break;
+        }
+        case 'ADD_ACTIVITY': {
+          const saved = await window.API.post('/api/activities', action.activity);
+          dispatch({ ...action, activity: saved });
+          break;
+        }
+        case 'ADD_CONTRACT': {
+          const saved = await window.API.post('/api/contracts', action.contract);
+          dispatch({ ...action, contract: saved });
+          break;
+        }
+        case 'EDIT_CONTRACT': {
+          const saved = await window.API.put(`/api/contracts/${action.contract.id}`, action.contract);
+          dispatch({ ...action, contract: saved });
+          break;
+        }
+        case 'DELETE_CONTRACT': {
+          await window.API.delete(`/api/contracts/${action.id}`);
+          dispatch(action);
+          break;
+        }
+        default:
+          dispatch(action);
+      }
+    } catch (err) {
+      console.error('API error, aplicando localmente:', err);
+      dispatch(action);
+    }
+  };
 
   const { semaforo } = window.CRMData;
   const contractBadges = { contracts: state.contracts.filter(c => semaforo(c) === 'rojo').length };
@@ -127,31 +194,31 @@ function App() {
           onOpenContact={(id)=>setOpenContact(id)}
           onOpenDeal={(id)=>setOpenDeal(id)}
           onNav={nav}/>}
-        {route === 'contacts'  && <Contacts state={state} dispatch={dispatch}
+        {route === 'contacts'  && <Contacts state={state} dispatch={apiDispatch}
           onOpenContact={(id)=>setOpenContact(id)}/>}
-        {route === 'pipeline'  && <Pipeline state={state} dispatch={dispatch}
+        {route === 'pipeline'  && <Pipeline state={state} dispatch={apiDispatch}
           onOpenDeal={(id)=>setOpenDeal(id)}
           onNewDeal={(stage)=>showNewDeal(stage)}/>}
-        {route === 'projects'  && <Projects state={state} dispatch={dispatch}
+        {route === 'projects'  && <Projects state={state} dispatch={apiDispatch}
           onOpenContact={(id)=>setOpenContact(id)}/>}
-        {route === 'contracts' && <Contracts state={state} dispatch={dispatch}/>}
-        {route === 'surveys'   && <Surveys state={state} dispatch={dispatch}/>}
+        {route === 'contracts' && <Contracts state={state} dispatch={apiDispatch}/>}
+        {route === 'surveys'   && <Surveys state={state} dispatch={apiDispatch}/>}
         {route === 'reports'   && <Reports state={state}/>}
       </main>
 
       {openContact && (
-        <ContactDetail contactId={openContact} state={state} dispatch={dispatch}
+        <ContactDetail contactId={openContact} state={state} dispatch={apiDispatch}
           onClose={()=>setOpenContact(null)}
           onOpenDeal={(id)=>{ setOpenContact(null); setOpenDeal(id); }}/>
       )}
       {openDeal && (
-        <DealDetail dealId={openDeal} state={state} dispatch={dispatch}
+        <DealDetail dealId={openDeal} state={state} dispatch={apiDispatch}
           onClose={()=>setOpenDeal(null)}
           onOpenContact={(id)=>{ setOpenDeal(null); setOpenContact(id); }}/>
       )}
       <NewDealModal open={newDealOpen} onClose={()=>setNewDealOpen(false)}
         state={state} initialStage={newDealStage}
-        onCreate={(d)=>{ dispatch({ type:'ADD_DEAL', deal:d }); setNewDealOpen(false); setRoute('pipeline'); }}/>
+        onCreate={(d)=>{ apiDispatch({ type:'ADD_DEAL', deal:d }); setNewDealOpen(false); setRoute('pipeline'); }}/>
       </div>
     </div>
   );
