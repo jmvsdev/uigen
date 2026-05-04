@@ -23,7 +23,7 @@ authRouter.post('/login', async (req, res, next) => {
       { expiresIn: '8h' }
     );
     res.json({ token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
-  } catch (e) { next(e); }
+  } catch (e) { return next(e); }
 });
 
 authRouter.post('/logout', (_req, res) => res.json({ ok: true }));
