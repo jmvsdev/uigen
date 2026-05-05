@@ -28,6 +28,8 @@ const Icon = ({ name, size = 16, className = '' }) => {
     drag:       <g fill={stroke}><circle cx="9" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="15" cy="18" r="1.3"/></g>,
     archive:    <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></g>,
     download:   <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/></g>,
+    upload:     <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 20h16"/></g>,
+    paperclip:  <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05 12 20.49a7 7 0 0 1-9.9-9.9l9.44-9.44a4.5 4.5 0 0 1 6.36 6.36L8.6 17a2 2 0 0 1-2.83-2.83l7.5-7.5"/></g>,
     eye:        <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>,
     bars:       <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round"><path d="M4 18v-7M10 18v-12M16 18v-9M22 18v-5"/></g>,
     tag:        <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h8l10 10-8 8L3 11V3z"/><circle cx="7.5" cy="7.5" r="1.2" fill={stroke}/></g>,

@@ -163,3 +163,42 @@ window.CRMData.fmtDiasRestantes = fmtDiasRestantes;
 window.CRMData.SEMAFORO_COLOR   = SEMAFORO_COLOR;
 window.CRMData.SEMAFORO_LABEL   = SEMAFORO_LABEL;
 window.CRMData.contractById     = (id) => CONTRACTS.find(c => c.id === id);
+
+window.CRMData.buildAlertaEmail = function(contract, dias) {
+  const s     = semaforo(contract);
+  const nivel = s === 'rojo' ? 'URGENTE' : 'AVISO';
+  const subject = encodeURIComponent(
+    `[${nivel}] Contrato ${contract.numero} — ${fmtDiasRestantes(dias)} · Gestum CRM`
+  );
+  const body = encodeURIComponent(
+    `Estimado equipo,\n\n` +
+    `Se requiere atención sobre el siguiente contrato:\n\n` +
+    `  Número:       ${contract.numero}\n` +
+    `  Cliente:      ${contract.clienteNombre}\n` +
+    `  Tipo:         ${contract.tipo}\n` +
+    `  Vencimiento:  ${contract.fechaVence}\n` +
+    `  Alerta:       ${SEMAFORO_LABEL[s].toUpperCase()} — ${fmtDiasRestantes(dias)}\n` +
+    `  Monto:        $${contract.monto.toLocaleString('es-MX')} ${contract.moneda}\n` +
+    `  Responsable:  ${contract.responsable || 'Sin asignar'}\n` +
+    (contract.notas ? `  Notas:        ${contract.notas}\n` : '') +
+    `\nFavor de gestionar la renovación o acción correspondiente a la brevedad posible.\n\n— Gestum CRM`
+  );
+  return `mailto:?subject=${subject}&body=${body}`;
+};
+
+window.CRMData.buildAlertaEmailBulk = function(contracts) {
+  const nivel = 'URGENTE';
+  const subject = encodeURIComponent(
+    `[${nivel}] ${contracts.length} contrato${contracts.length > 1 ? 's' : ''} por vencer · Gestum CRM`
+  );
+  const lines = contracts.map(c => {
+    const d = diasRestantes(c.fechaVence);
+    return `  • ${c.numero} | ${c.clienteNombre} | ${fmtDiasRestantes(d)} | Resp: ${c.responsable || '—'}`;
+  }).join('\n');
+  const body = encodeURIComponent(
+    `Estimado equipo,\n\nLos siguientes contratos requieren atención inmediata:\n\n` +
+    lines +
+    `\n\nFavor de gestionar la renovación o acción correspondiente a la brevedad posible.\n\n— Gestum CRM`
+  );
+  return `mailto:?subject=${subject}&body=${body}`;
+};

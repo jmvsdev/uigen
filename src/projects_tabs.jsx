@@ -205,10 +205,10 @@ function ProjectCompanies({ project }) {
                 </div>
               </div>
               <div className="mt-2.5 space-y-1 text-[11px]">
-                <InfoRow icon="visit" text={`${co.city} · ${co.address}`}/>
-                <InfoRow icon="phone" text={co.phone}/>
-                <InfoRow icon="tag"   text={`RFC ${co.rfc}`}/>
-                {contact && <InfoRow icon="contacts" text={contact.name}/>}
+                <ProjInfoRow icon="visit" text={`${co.city} · ${co.address}`}/>
+                <ProjInfoRow icon="phone" text={co.phone}/>
+                <ProjInfoRow icon="tag"   text={`RFC ${co.rfc}`}/>
+                {contact && <ProjInfoRow icon="contacts" text={contact.name}/>}
               </div>
               <div className="hairline-t mt-3 pt-2.5 flex items-center justify-between text-[10.5px]">
                 <div className="text-muted">
@@ -230,7 +230,7 @@ function ProjectCompanies({ project }) {
   );
 }
 
-function InfoRow({ icon, text }) {
+function ProjInfoRow({ icon, text }) {
   return <div className="flex items-start gap-1.5 text-muted"><Icon name={icon} size={11} className="mt-0.5 shrink-0"/><span className="truncate">{text}</span></div>;
 }
 function IconBtn({ icon, title, onClick }) {

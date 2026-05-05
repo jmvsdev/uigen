@@ -369,17 +369,28 @@ function ContractsPorVencer({ state, onOpen }) {
 
   const toggle = key => setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
 
+  const { buildAlertaEmail, buildAlertaEmailBulk } = window.CRMData;
+
   const Section = ({ title, contracts, color, sKey }) => (
     <div className="bg-card hairline rounded-lg overflow-hidden">
-      <button onClick={() => toggle(sKey)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#17172a] transition-colors">
-        <div className="flex items-center gap-2.5">
-          <div style={{ width: 10, height: 10, borderRadius: '50%', background: color, boxShadow: sKey !== 'verde' ? `0 0 5px ${color}` : 'none' }}/>
+      <div className="flex items-center justify-between px-4 py-3 hover:bg-[#17172a] transition-colors">
+        <button onClick={() => toggle(sKey)} className="flex items-center gap-2.5 flex-1 min-w-0">
+          <div style={{ width: 10, height: 10, borderRadius: '50%', background: color, flexShrink: 0, boxShadow: sKey !== 'verde' ? `0 0 5px ${color}` : 'none' }}/>
           <span className="text-[12px] font-medium text-ink">{title}</span>
           <span className="text-[10px] text-muted bg-[#2A2A45] px-2 py-0.5 rounded-full">{contracts.length}</span>
+        </button>
+        <div className="flex items-center gap-2">
+          {sKey !== 'verde' && contracts.length > 0 && (
+            <a href={buildAlertaEmailBulk(contracts)}
+               className="flex items-center gap-1 text-[10.5px] font-semibold px-2 py-1 rounded whitespace-nowrap"
+               style={{ background: color + '22', color }}
+               onClick={e => e.stopPropagation()}>
+              <Icon name="mail" size={11}/>Notificar todos
+            </a>
+          )}
+          <Icon name="chevronDown" size={14} className={`text-muted transition-transform ${openSections[sKey] ? 'rotate-180' : ''}`}/>
         </div>
-        <Icon name="chevronDown" size={14} className={`text-muted transition-transform ${openSections[sKey] ? 'rotate-180' : ''}`}/>
-      </button>
+      </div>
       {openSections[sKey] && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 px-4 pb-4">
           {contracts.length === 0
@@ -387,16 +398,29 @@ function ContractsPorVencer({ state, onOpen }) {
             : contracts.map(c => {
               const dias = diasRestantes(c.fechaVence);
               return (
-                <div key={c.id} className="rounded-lg p-3 cursor-pointer hover:opacity-90 transition-opacity"
-                     style={{ background: color + '11', border: `1px solid ${color}33` }}
-                     onClick={() => onOpen(c.id)}>
-                  <div className="text-[11px] font-semibold text-ink">{c.numero}</div>
-                  <div className="text-[10px] text-muted truncate mb-2">{c.clienteNombre}</div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px]" style={{ color }}>{fmtDiasRestantes(dias)}</span>
-                    <span className="text-[10px] font-medium text-ink">{fmtMx(c.monto)}</span>
+                <div key={c.id} className="rounded-lg p-3"
+                     style={{ background: color + '11', border: `1px solid ${color}33` }}>
+                  <div className="cursor-pointer hover:opacity-80 transition-opacity" onClick={() => onOpen(c.id)}>
+                    <div className="text-[11px] font-semibold text-ink">{c.numero}</div>
+                    <div className="text-[10px] text-muted truncate mb-2">{c.clienteNombre}</div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px]" style={{ color }}>{fmtDiasRestantes(dias)}</span>
+                      <span className="text-[10px] font-medium text-ink">{fmtMx(c.monto)}</span>
+                    </div>
+                    <EstadoBadge estado={c.estado}/>
                   </div>
-                  <div className="mt-2"><EstadoBadge estado={c.estado}/></div>
+                  <div className="mt-2.5 pt-2 flex items-center gap-1.5 hairline-t">
+                    <button onClick={() => onOpen(c.id)}
+                            className="flex-1 text-[10px] font-medium py-1 rounded text-muted hover:text-ink hover:bg-[#1f1f33] transition-colors text-center">
+                      Ver detalle
+                    </button>
+                    <a href={buildAlertaEmail(c, dias)}
+                       className="flex-1 flex items-center justify-center gap-1 text-[10px] font-semibold py-1 rounded whitespace-nowrap"
+                       style={{ background: color + '22', color }}>
+                      <Icon name="mail" size={10}/>
+                      {diasRestantes(c.fechaVence) < 0 ? 'Vencido' : dias <= 30 ? 'Enviar urgente' : 'Notificar'}
+                    </a>
+                  </div>
                 </div>
               );
             })

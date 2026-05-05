@@ -1,6 +1,32 @@
 // Contracts module — shell, detail drawer, and form modal
 const { useState: useStateCon, useEffect: useEffectCon } = React;
 
+function fmtBytes(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function FileTypeBadge({ tipo }) {
+  const map = {
+    'application/pdf': { label: 'PDF', color: '#EF4444' },
+    'application/msword': { label: 'DOC', color: '#3B82F6' },
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { label: 'DOCX', color: '#3B82F6' },
+    'application/vnd.ms-excel': { label: 'XLS', color: '#10B981' },
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { label: 'XLSX', color: '#10B981' },
+  };
+  const info = tipo?.startsWith('image/')
+    ? { label: 'IMG', color: '#F59E0B' }
+    : (map[tipo] || { label: 'FILE', color: '#8888AA' });
+  return (
+    <span className="text-[10px] font-bold px-2 py-0.5 rounded"
+          style={{ background: info.color + '22', color: info.color, border: `1px solid ${info.color}44` }}>
+      {info.label}
+    </span>
+  );
+}
+
 // ══════════════════════════════════════════════════════════
 // ContractDetail — panel lateral derecho (overlay)
 // ══════════════════════════════════════════════════════════
@@ -18,6 +44,25 @@ function ContractDetail({ contractId, state, dispatch, onClose, onEdit }) {
     if (window.confirm(`¿Eliminar el contrato ${contract.numero}? Esta acción no se puede deshacer.`)) {
       dispatch({ type: 'DELETE_CONTRACT', id: contract.id });
       onClose();
+    }
+  };
+
+  const handleArchivoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      dispatch({
+        type: 'EDIT_CONTRACT',
+        contract: { ...contract, archivo: { name: file.name, type: file.type, size: file.size, data: ev.target.result } },
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleArchivoRemove = () => {
+    if (window.confirm('¿Quitar el archivo adjunto?')) {
+      dispatch({ type: 'EDIT_CONTRACT', contract: { ...contract, archivo: null } });
     }
   };
 
@@ -53,8 +98,18 @@ function ContractDetail({ contractId, state, dispatch, onClose, onEdit }) {
           {s !== 'verde' && s !== 'gris' && (
             <div className="rounded-lg px-4 py-3 text-[12px]"
                  style={{ background: color + '15', border: `1px solid ${color}44` }}>
-              <span style={{ color }} className="font-semibold">{SEMAFORO_LABEL[s]}: </span>
-              <span className="text-ink">{fmtDiasRestantes(dias)}</span>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span style={{ color }} className="font-semibold">{SEMAFORO_LABEL[s]}: </span>
+                  <span className="text-ink">{fmtDiasRestantes(dias)}</span>
+                </div>
+                <a href={window.CRMData.buildAlertaEmail(contract, dias)}
+                   className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded whitespace-nowrap"
+                   style={{ background: color + '25', color }}>
+                  <Icon name="mail" size={12}/>
+                  {s === 'rojo' ? 'Enviar urgente' : 'Notificar'}
+                </a>
+              </div>
             </div>
           )}
 
@@ -97,6 +152,58 @@ function ContractDetail({ contractId, state, dispatch, onClose, onEdit }) {
             </div>
           )}
 
+          {/* Archivo digitalizado */}
+          <div>
+            <div className="text-[10px] text-muted uppercase tracking-wider mb-1.5">Archivo digitalizado</div>
+            {contract.archivo ? (
+              <>
+                <div className="bg-[#10101c] hairline rounded-lg p-3 flex items-center gap-3 mb-2">
+                  <FileTypeBadge tipo={contract.archivo.type}/>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[12px] font-medium truncate">{contract.archivo.name}</div>
+                    <div className="text-[10px] text-muted">{fmtBytes(contract.archivo.size)}</div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <a href={contract.archivo.data} download={contract.archivo.name}
+                       className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded"
+                       style={{ color: '#7C3AED', background: '#7C3AED18' }}>
+                      <Icon name="download" size={12}/>Descargar
+                    </a>
+                    <label className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded cursor-pointer text-muted hover:text-ink hover:bg-[#1f1f33] transition-colors">
+                      <Icon name="upload" size={12}/>Reemplazar
+                      <input type="file" className="hidden"
+                             accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif"
+                             onChange={handleArchivoUpload}/>
+                    </label>
+                    <button onClick={handleArchivoRemove}
+                            className="text-muted hover:text-[#EF4444] p-1 rounded transition-colors">
+                      <Icon name="x" size={13}/>
+                    </button>
+                  </div>
+                </div>
+                {contract.archivo.type === 'application/pdf' && (
+                  <iframe src={contract.archivo.data} title="Vista previa"
+                          className="w-full rounded-lg hairline" style={{ height: 320 }}/>
+                )}
+                {contract.archivo.type?.startsWith('image/') && (
+                  <img src={contract.archivo.data} alt="Vista previa"
+                       className="w-full rounded-lg hairline object-contain" style={{ maxHeight: 240 }}/>
+                )}
+              </>
+            ) : (
+              <label className="flex flex-col items-center justify-center px-4 py-4 border-2 border-dashed border-[#2A2A45] rounded-lg cursor-pointer hover:border-purple2 transition-colors text-center group">
+                <Icon name="paperclip" size={18}/>
+                <span className="text-[11.5px] text-muted mt-1.5 group-hover:text-ink transition-colors">
+                  <span className="text-purple2">Adjuntar</span> contrato digitalizado
+                </span>
+                <span className="text-[10px] text-muted mt-0.5">PDF · Word · Excel · JPG · PNG</span>
+                <input type="file" className="hidden"
+                       accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif"
+                       onChange={handleArchivoUpload}/>
+              </label>
+            )}
+          </div>
+
           {/* Acciones peligrosas */}
           <div className="pt-2 hairline-t">
             <Button variant="danger" size="sm" onClick={handleDelete}>Eliminar contrato</Button>
@@ -117,7 +224,7 @@ function ContractForm({ open, onClose, initial, state, onSave }) {
     tipo: TIPOS_CONTRATO[0], estado: 'Activo',
     fechaInicio: '', fechaVence: '',
     monto: '', moneda: 'MXN', responsable: '',
-    clausulas: '', notas: '',
+    clausulas: '', notas: '', archivo: null,
   };
   const [form, setForm] = useStateCon(empty);
   const [errors, setErrors] = useStateCon({});
@@ -130,6 +237,16 @@ function ContractForm({ open, onClose, initial, state, onSave }) {
   }, [open, initial]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      set('archivo', { name: file.name, type: file.type, size: file.size, data: ev.target.result });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const validate = () => {
     const e = {};
@@ -223,6 +340,33 @@ function ContractForm({ open, onClose, initial, state, onSave }) {
         <Field label="Notas">
           <Textarea value={form.notas} onChange={v => set('notas', v)}
             placeholder="Observaciones internas…" rows={2}/>
+        </Field>
+
+        <Field label="Contrato digitalizado">
+          {form.archivo ? (
+            <div className="flex items-center gap-3 px-3 py-2.5 bg-[#10101c] hairline rounded-lg">
+              <FileTypeBadge tipo={form.archivo.type}/>
+              <div className="flex-1 min-w-0">
+                <div className="text-[12px] font-medium truncate">{form.archivo.name}</div>
+                <div className="text-[10px] text-muted">{fmtBytes(form.archivo.size)}</div>
+              </div>
+              <button type="button" onClick={() => set('archivo', null)}
+                      className="text-muted hover:text-[#EF4444] p-1 rounded">
+                <Icon name="x" size={13}/>
+              </button>
+            </div>
+          ) : (
+            <label className="flex flex-col items-center justify-center px-4 py-5 border-2 border-dashed border-[#2A2A45] rounded-lg cursor-pointer hover:border-purple2 transition-colors text-center group">
+              <Icon name="upload" size={20}/>
+              <span className="text-[11.5px] text-muted mt-1.5 group-hover:text-ink transition-colors">
+                Arrastra o <span className="text-purple2">selecciona</span> el archivo
+              </span>
+              <span className="text-[10px] text-muted mt-0.5">PDF · Word · Excel · JPG · PNG</span>
+              <input type="file" className="hidden"
+                     accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif"
+                     onChange={handleFile}/>
+            </label>
+          )}
         </Field>
       </div>
     </Modal>

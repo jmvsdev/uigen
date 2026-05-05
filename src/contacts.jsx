@@ -60,7 +60,7 @@ function Contacts({ state, dispatch, onOpenContact }) {
           <FilterSelect value={sellerF} onChange={setSellerF} placeholder="Vendedor"
             options={CRMData.SELLERS.map(s => ({ value:s.id, label:s.name }))}/>
           <FilterSelect value={urgencyF} onChange={setUrgencyF} placeholder="Urgencia"
-            options={[{value:'sin calificar',label:'Sin calificar'},{value:'alta',label:'Alta'},{value:'media',label:'Media'},{value:'baja',label:'Baja'}]}/>
+            options={[{value:'caliente',label:'Caliente'},{value:'tibio',label:'Tibio'},{value:'frio',label:'Frío'},{value:'sin calificar',label:'Sin calificar'}]}/>
           {hasFilters && (
             <button onClick={clearAll} className="text-[12px] text-muted hover:text-ink px-2 py-1.5">
               Limpiar
@@ -187,7 +187,7 @@ function ContactDetail({ contactId, state, dispatch, onClose, onOpenDeal }) {
         dealId:activeDeals[0]?.id,
         date:new Date().toISOString(),
         seller:c.seller,
-        summary:newActivity.summary.trim(),
+        note:newActivity.summary.trim(),
       }
     });
     setNewActivity({ type:newActivity.type, summary:'' });
@@ -210,7 +210,7 @@ function ContactDetail({ contactId, state, dispatch, onClose, onOpenDeal }) {
                   <Chip color={typeColor(c.type)}>{c.type}</Chip>
                   <Chip color="#8888AA">{c.city}</Chip>
                   {c.decisionMaker && <Chip color="#10B981">Decisor</Chip>}
-                  <Chip color={c.urgency==='alta'?'#EF4444':c.urgency==='media'?'#F59E0B':'#8888AA'}>
+                  <Chip color={c.urgency==='caliente'?'#EF4444':c.urgency==='tibio'?'#F59E0B':'#8888AA'}>
                     Urgencia {c.urgency}
                   </Chip>
                 </div>
@@ -307,7 +307,7 @@ function ContactDetail({ contactId, state, dispatch, onClose, onOpenDeal }) {
                             {new Date(a.date).toLocaleString('es-MX', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}
                           </span>
                         </div>
-                        <div className="text-[13px] text-ink mt-1 leading-snug">{a.summary}</div>
+                        <div className="text-[13px] text-ink mt-1 leading-snug">{a.note}</div>
                         <div className="flex items-center gap-1.5 mt-1.5">
                           <Avatar seller={s} size={16}/>
                           <span className="text-[10px] text-muted">{s?.name}</span>
