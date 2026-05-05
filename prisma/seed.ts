@@ -35,6 +35,7 @@ async function main() {
   console.log("✓ Users created")
 
   await seedContacts()
+  await seedContracts()
 
   // ── Survey Template ────────────────────────────────────────────────────────
   const existing = await prisma.surveyTemplate.findFirst({ where: { name: "Prospección Comercial" } })
@@ -331,6 +332,109 @@ async function seedContacts() {
   })
 
   console.log(`✓ Contacts seeded: ${contacts.length} instituciones`)
+}
+
+async function seedContracts() {
+  const count = await prisma.contract.count()
+  if (count > 0) {
+    console.log(`✓ Contracts already seeded (${count} records), skipping`)
+    return
+  }
+
+  const find = (namePart: string) =>
+    prisma.contact.findFirst({ where: { institution: { contains: namePart } }, select: { id: true } })
+
+  const rows = [
+    {
+      search: 'CHRISTUS MUGUERZA SISTEMAS',
+      numero: 'CTR-2026-001', tipo: 'Servicios', estado: 'Activo',
+      fechaInicio: new Date('2025-05-08'), fechaVence: new Date('2026-05-08'),
+      monto: 350000, moneda: 'MXN', responsable: 'Ana Martínez',
+      clausulas: 'Servicio de mantenimiento preventivo y correctivo para equipos de UCI. Tiempo de respuesta máximo 4 horas.',
+      notas: 'Próximo a vencer — gestionar renovación.',
+      creadoEn: new Date('2025-04-20'),
+    },
+    {
+      search: 'SUCURSAL SUR',
+      numero: 'CTR-2025-009', tipo: 'Suministros', estado: 'Vencido',
+      fechaInicio: new Date('2025-04-05'), fechaVence: new Date('2026-04-05'),
+      monto: 85000, moneda: 'MXN', responsable: 'Carlos Rendón',
+      clausulas: 'Suministro mensual de material quirúrgico desechable. Precio fijo por 12 meses.',
+      notas: 'Venció sin renovar. Contactar esta semana.',
+      creadoEn: new Date('2025-03-15'),
+    },
+    {
+      search: 'CLINICA MATERNIDAD',
+      numero: 'CTR-2026-003', tipo: 'Arrendamiento', estado: 'Activo',
+      fechaInicio: new Date('2025-06-05'), fechaVence: new Date('2026-06-05'),
+      monto: 120000, moneda: 'MXN', responsable: 'Ana Martínez',
+      clausulas: 'Arrendamiento de equipo de ultrasonido portátil. Renovación automática si no se notifica con 45 días de anticipación.',
+      notas: '',
+      creadoEn: new Date('2025-05-20'),
+    },
+    {
+      search: 'ONCOLOGIA',
+      numero: 'CTR-2026-004', tipo: 'Consultoría', estado: 'Por renovar',
+      fechaInicio: new Date('2025-06-22'), fechaVence: new Date('2026-06-22'),
+      monto: 60000, moneda: 'MXN', responsable: 'Laura Vega',
+      clausulas: 'Consultoría técnica trimestral para evaluación y selección de equipos de diagnóstico.',
+      notas: 'Cliente interesado en renovar. Enviar propuesta actualizada.',
+      creadoEn: new Date('2025-06-01'),
+    },
+    {
+      search: 'ORFANATO',
+      numero: 'CTR-2026-005', tipo: 'Suministros', estado: 'Activo',
+      fechaInicio: new Date('2026-01-01'), fechaVence: new Date('2026-09-30'),
+      monto: 95000, moneda: 'MXN', responsable: 'Carlos Rendón',
+      clausulas: 'Suministro de consumibles para equipo de diagnóstico básico.',
+      notas: '',
+      creadoEn: new Date('2025-12-10'),
+    },
+    {
+      search: 'SAN BARTOLO',
+      numero: 'CTR-2026-006', tipo: 'Servicios', estado: 'Activo',
+      fechaInicio: new Date('2026-02-15'), fechaVence: new Date('2026-11-15'),
+      monto: 180000, moneda: 'MXN', responsable: 'Diego Salinas',
+      clausulas: 'Servicio técnico especializado para mantenimiento de equipo de rayos X. Incluye partes.',
+      notas: '',
+      creadoEn: new Date('2026-01-30'),
+    },
+    {
+      search: 'SUPERA MEXFAM',
+      numero: 'CTR-2026-007', tipo: 'Arrendamiento', estado: 'En renovación',
+      fechaInicio: new Date('2026-02-01'), fechaVence: new Date('2027-01-31'),
+      monto: 240000, moneda: 'MXN', responsable: 'Ana Martínez',
+      clausulas: 'Arrendamiento de monitor de signos vitales para área de urgencias. Mantenimiento incluido.',
+      notas: 'En proceso de renovación por 2 años adicionales.',
+      creadoEn: new Date('2026-01-15'),
+    },
+    {
+      search: 'CLINICA ABDO',
+      numero: 'CTR-2025-012', tipo: 'Otro', estado: 'Activo',
+      fechaInicio: new Date('2025-10-01'), fechaVence: new Date('2027-04-01'),
+      monto: 320000, moneda: 'MXN', responsable: 'Laura Vega',
+      clausulas: 'Contrato marco de colaboración para provisión de equipos y servicios. Revisión semestral de precios.',
+      notas: '',
+      creadoEn: new Date('2025-09-15'),
+    },
+  ]
+
+  let created = 0
+  for (const row of rows) {
+    const contact = await find(row.search)
+    if (!contact) { console.log(`  ⚠ Contact not found: ${row.search}`); continue }
+    await prisma.contract.create({
+      data: {
+        numero: row.numero, tipo: row.tipo, estado: row.estado,
+        fechaInicio: row.fechaInicio, fechaVence: row.fechaVence,
+        monto: row.monto, moneda: row.moneda, responsable: row.responsable,
+        clausulas: row.clausulas, notas: row.notas, creadoEn: row.creadoEn,
+        contactId: contact.id,
+      },
+    })
+    created++
+  }
+  console.log(`✓ Contracts seeded: ${created} registros`)
 }
 
 main()
