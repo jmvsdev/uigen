@@ -4,10 +4,16 @@ import { PipelineClient } from './pipeline-client'
 const STAGES = ['prospect', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as const
 
 export default async function PipelinePage() {
-  const deals = await prisma.deal.findMany({
-    include: { contact: { select: { institution: true, city: true } } },
-    orderBy: { amount: 'desc' },
-  })
+  const [deals, contacts] = await Promise.all([
+    prisma.deal.findMany({
+      include: { contact: { select: { institution: true, city: true } } },
+      orderBy: { amount: 'desc' },
+    }),
+    prisma.contact.findMany({
+      select: { id: true, institution: true, city: true },
+      orderBy: { institution: 'asc' },
+    }),
+  ])
 
   const byStage = Object.fromEntries(
     STAGES.map(stage => [
@@ -29,5 +35,5 @@ export default async function PipelinePage() {
     ])
   )
 
-  return <PipelineClient byStage={byStage} />
+  return <PipelineClient byStage={byStage} contacts={contacts} />
 }

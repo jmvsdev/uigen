@@ -86,9 +86,9 @@ export function AddContactModal({
           <label className="text-[11px] text-muted block mb-1">Urgencia</label>
           <select name="urgency" className={inputClass}>
             <option value="sin calificar">Sin calificar</option>
-            <option value="calificado">Calificado</option>
-            <option value="urgente">Urgente</option>
-            <option value="no interesado">No interesado</option>
+            <option value="frio">Frío</option>
+            <option value="tibio">Tibio</option>
+            <option value="caliente">Caliente</option>
           </select>
         </div>
 
