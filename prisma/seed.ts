@@ -37,6 +37,8 @@ async function main() {
   await seedContacts()
   await seedContracts()
   await seedDeals()
+  await enrichContactUrgencies()
+  await seedActivities()
 
   // ── Survey Template ────────────────────────────────────────────────────────
   const existing = await prisma.surveyTemplate.findFirst({ where: { name: "Prospección Comercial" } })
@@ -476,6 +478,100 @@ async function seedDeals() {
     created++
   }
   console.log(`✓ Deals seeded: ${created} registros`)
+}
+
+async function enrichContactUrgencies() {
+  const find = (namePart: string) =>
+    prisma.contact.findFirst({ where: { institution: { contains: namePart } }, select: { id: true } })
+
+  const updates = [
+    // caliente — active negotiations or high-value proposals
+    { search: 'CHRISTUS MUGUERZA SISTEMAS', urgency: 'caliente' },
+    { search: 'DOCTORS HOSPITAL',           urgency: 'caliente' },
+    { search: 'OBISPADO',                   urgency: 'caliente' },
+    { search: 'SUCURSAL SUR',               urgency: 'caliente' },
+    // tibio — proposals, qualified, recently won
+    { search: 'DEL VALLE',                  urgency: 'tibio' },
+    { search: 'OCA',                        urgency: 'tibio' },
+    { search: 'SAN BARTOLO',                urgency: 'tibio' },
+    { search: 'CLINICA ABDO',               urgency: 'tibio' },
+    { search: 'CHRISTUS MUGUERZA S.A',      urgency: 'tibio' },
+    { search: 'CLINICA MATERNIDAD',         urgency: 'tibio' },
+    { search: 'ONCOLOGIA',                  urgency: 'tibio' },
+    // frio — early prospects, little activity
+    { search: 'SUPERA MEXFAM',              urgency: 'frio' },
+    { search: 'HSP. DEL VALLE',             urgency: 'frio' },
+    { search: 'AMA HOSPITAL',               urgency: 'frio' },
+    { search: 'CENTRO MEDICO METROPLEX',    urgency: 'frio' },
+    { search: 'CENTRO MEDICO AEROREGIO',    urgency: 'frio' },
+  ]
+
+  let updated = 0
+  for (const { search, urgency } of updates) {
+    const contact = await find(search)
+    if (!contact) continue
+    await prisma.contact.update({ where: { id: contact.id }, data: { urgency } })
+    updated++
+  }
+  console.log(`✓ Contact urgencies enriched: ${updated} actualizados`)
+}
+
+async function seedActivities() {
+  const count = await prisma.activity.count()
+  if (count > 0) {
+    console.log(`✓ Activities already seeded (${count} records), skipping`)
+    return
+  }
+
+  const find = (namePart: string) =>
+    prisma.contact.findFirst({ where: { institution: { contains: namePart } }, select: { id: true } })
+
+  const ago = (days: number) => new Date(Date.now() - days * 86400000)
+
+  const rows = [
+    // CHRISTUS MUGUERZA — negotiation, caliente
+    { search: 'CHRISTUS MUGUERZA SISTEMAS', type: 'visit',   date: ago(3),  notes: 'Visita presencial con Dr. Fuentes. Confirmaron presupuesto aprobado. Pendiente firma de contrato.' },
+    { search: 'CHRISTUS MUGUERZA SISTEMAS', type: 'call',    date: ago(10), notes: 'Llamada con compras. Solicitan ajuste en términos de garantía a 24 meses.' },
+    { search: 'CHRISTUS MUGUERZA SISTEMAS', type: 'email',   date: ago(18), notes: 'Propuesta técnica enviada con especificaciones del equipo y plan de instalación.' },
+    // DOCTORS HOSPITAL — negotiation, caliente
+    { search: 'DOCTORS HOSPITAL',           type: 'meeting', date: ago(2),  notes: 'Reunión con comité de compras. Proponen financiamiento a 18 meses con TIR del 12%.' },
+    { search: 'DOCTORS HOSPITAL',           type: 'call',    date: ago(7),  notes: 'Llamada de seguimiento. Interés confirmado. Solicitan segunda cotización con opción modular.' },
+    { search: 'DOCTORS HOSPITAL',           type: 'email',   date: ago(20), notes: 'Brochure técnico enviado. Incluye comparativa con equipo actual.' },
+    // OBISPADO — proposal, caliente
+    { search: 'OBISPADO',                   type: 'visit',   date: ago(6),  notes: 'Visita a instalaciones. Evaluamos espacio disponible para nuevos equipos. Muy receptivos.' },
+    { search: 'OBISPADO',                   type: 'meeting', date: ago(15), notes: 'Presentación ejecutiva al director médico. Se aprobó iniciar proceso de licitación.' },
+    // SUCURSAL SUR — proposal, caliente
+    { search: 'SUCURSAL SUR',               type: 'email',   date: ago(4),  notes: 'Propuesta enviada a compras. Monto final $320,000 MXN con 10% descuento por volumen.' },
+    { search: 'SUCURSAL SUR',               type: 'call',    date: ago(12), notes: 'Llamada con jefa de enfermería. Confirmaron necesidad urgente por equipo actual fuera de servicio.' },
+    // DEL VALLE — proposal, tibio
+    { search: 'DEL VALLE',                  type: 'visit',   date: ago(5),  notes: 'Demo del ventilador programada. Asistieron 3 médicos del área de UCI. Retroalimentación positiva.' },
+    { search: 'DEL VALLE',                  type: 'call',    date: ago(22), notes: 'Primer contacto. Directora de operaciones interesada en expansión de UCI.' },
+    // OCA — qualified, tibio
+    { search: 'OCA',                        type: 'meeting', date: ago(8),  notes: 'Reunión introductoria con administrador hospitalario. Evaluando 2 opciones de desfibrilador.' },
+    { search: 'OCA',                        type: 'note',    date: ago(16), notes: 'Referido por cliente CHRISTUS. Perfil promisorio. Presupuesto aprox. $200K.' },
+    // CLINICA ABDO — contrato activo, tibio
+    { search: 'CLINICA ABDO',               type: 'call',    date: ago(1),  notes: 'Revisión de contrato marco. Interés en ampliar servicios.' },
+    { search: 'CLINICA ABDO',               type: 'visit',   date: ago(30), notes: 'Visita de mantenimiento preventivo. Todo en orden.' },
+    // CLINICA MATERNIDAD — tibio
+    { search: 'CLINICA MATERNIDAD',         type: 'email',   date: ago(9),  notes: 'Enviado catálogo de ultrasonidos portátiles para evaluación.' },
+    // ONCOLOGIA — tibio
+    { search: 'ONCOLOGIA',                  type: 'call',    date: ago(14), notes: 'Seguimiento trimestral de consultoría. Solicitan nueva reunión para Q3.' },
+    // SUPERA MEXFAM — prospect, frio
+    { search: 'SUPERA MEXFAM',              type: 'call',    date: ago(2),  notes: 'Primer contacto. Interés en equipo portátil para consultorios satélite.' },
+    // SAN BARTOLO — won
+    { search: 'SAN BARTOLO',                type: 'visit',   date: ago(25), notes: 'Instalación completada. Capacitación al personal de enfermería realizada.' },
+  ]
+
+  let created = 0
+  for (const row of rows) {
+    const contact = await find(row.search)
+    if (!contact) { console.log(`  ⚠ Contact not found for activity: ${row.search}`); continue }
+    await prisma.activity.create({ data: { contactId: contact.id, type: row.type, date: row.date, notes: row.notes } })
+    // update lastContact
+    await prisma.contact.update({ where: { id: contact.id }, data: { lastContact: row.date } })
+    created++
+  }
+  console.log(`✓ Activities seeded: ${created} registros`)
 }
 
 main()

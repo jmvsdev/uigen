@@ -26,8 +26,31 @@ export async function createDeal(data: {
   revalidatePath('/dashboard')
 }
 
-export async function moveDeal(id: string, stage: string) {
-  await prisma.deal.update({ where: { id }, data: { stage, daysInStage: 0 } })
+export async function updateDeal(id: string, data: {
+  stage: string
+  amount: number
+  probability: number
+  equipment: string[]
+  notes: string
+  closingDate: string | null
+}) {
+  await prisma.deal.update({
+    where: { id },
+    data: {
+      stage: data.stage,
+      amount: data.amount,
+      probability: data.probability,
+      equipment: JSON.stringify(data.equipment),
+      notes: data.notes,
+      closingDate: data.closingDate ? new Date(data.closingDate) : null,
+    },
+  })
+  revalidatePath('/pipeline')
+  revalidatePath('/dashboard')
+}
+
+export async function deleteDeal(id: string) {
+  await prisma.deal.delete({ where: { id } })
   revalidatePath('/pipeline')
   revalidatePath('/dashboard')
 }

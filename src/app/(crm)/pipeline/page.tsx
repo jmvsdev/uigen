@@ -22,6 +22,7 @@ export default async function PipelinePage() {
         .filter(d => d.stage === stage)
         .map(d => ({
           id:          d.id,
+          stage:       d.stage,
           amount:      d.amount,
           probability: d.probability,
           equipment:   d.equipment,

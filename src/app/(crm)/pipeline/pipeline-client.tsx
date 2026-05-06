@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { Icon } from '@/components/ui/icon'
-import { createDeal } from './actions'
+import { createDeal, updateDeal, deleteDeal } from './actions'
 
 type DealCard = {
   id:          string
+  stage:       string
   amount:      number
   probability: number
   equipment:   string
@@ -58,7 +59,135 @@ function ProbBar({ value }: { value: number }) {
   )
 }
 
-function Deal({ deal }: { deal: DealCard }) {
+function EditDealModal({
+  deal, onClose,
+}: {
+  deal: DealCard
+  onClose: () => void
+}) {
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [stage, setStage] = useState(deal.stage)
+  const [equipment, setEquipment] = useState<string[]>(() => {
+    try { return JSON.parse(deal.equipment) } catch { return [] }
+  })
+
+  function toggleEquip(e: string) {
+    setEquipment(prev => prev.includes(e) ? prev.filter(x => x !== e) : [...prev, e])
+  }
+
+  async function handleSubmit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault()
+    const fd = new FormData(ev.currentTarget)
+    setSaving(true)
+    await updateDeal(deal.id, {
+      stage,
+      amount:      Number(fd.get('amount')),
+      probability: Number(fd.get('probability')),
+      equipment,
+      notes:       String(fd.get('notes') ?? ''),
+      closingDate: String(fd.get('closingDate') ?? '') || null,
+    })
+    onClose()
+  }
+
+  async function handleDelete() {
+    if (!confirm('¿Eliminar este negocio?')) return
+    setDeleting(true)
+    await deleteDeal(deal.id)
+    onClose()
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+      <div className="bg-[#12121F] border border-[#2A2A45] rounded-xl p-5 w-[400px] mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-[14px] font-semibold">Editar negocio</h2>
+            <div className="text-[11px] text-muted truncate">{deal.institution}</div>
+          </div>
+          <button onClick={onClose} className="text-muted hover:text-ink">
+            <Icon name="x" size={16} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Etapa</label>
+            <select value={stage} onChange={e => setStage(e.target.value)} className={inputCls}>
+              {STAGES.map(s => (
+                <option key={s} value={s}>{STAGE_META[s].label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Monto (MXN) *</label>
+              <input name="amount" type="number" required min={0} step={1000}
+                defaultValue={deal.amount} className={inputCls} />
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Probabilidad %</label>
+              <input name="probability" type="number" min={0} max={100}
+                defaultValue={deal.probability} className={inputCls} />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Fecha de cierre</label>
+            <input name="closingDate" type="date" defaultValue={deal.closingDate ?? ''} className={inputCls} />
+          </div>
+
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Equipos</label>
+            <div className="flex flex-wrap gap-1.5">
+              {EQUIPMENT_OPTIONS.map(e => (
+                <button key={e} type="button" onClick={() => toggleEquip(e)}
+                  className="px-2 py-1 rounded text-[11px] border transition-colors"
+                  style={equipment.includes(e)
+                    ? { background: '#7C3AED30', borderColor: '#7C3AED', color: '#A78BFA' }
+                    : { background: 'transparent', borderColor: '#2A2A45', color: '#8888AA' }}>
+                  {EQUIPMENT_LABEL[e]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Notas</label>
+            <textarea name="notes" rows={2} defaultValue={deal.notes}
+              className={inputCls + ' resize-none'} />
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <button type="button" onClick={handleDelete} disabled={deleting}
+              className="px-3 py-2 rounded-lg text-[12px] text-[#EF4444] border border-[#EF444430] hover:bg-[#EF444415] disabled:opacity-50">
+              {deleting ? '…' : 'Eliminar'}
+            </button>
+            <div className="flex-1" />
+            <button type="button" onClick={onClose}
+              className="px-3 py-2 rounded-lg text-[12.5px] text-muted border border-[#2A2A45] hover:text-ink">
+              Cancelar
+            </button>
+            <button type="submit" disabled={saving}
+              className="px-3 py-2 rounded-lg text-[12.5px] font-medium text-white disabled:opacity-50"
+              style={{ background: '#7C3AED' }}>
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+function Deal({
+  deal, onEdit,
+}: {
+  deal: DealCard
+  onEdit: (deal: DealCard) => void
+}) {
   const [expanded, setExpanded] = useState(false)
   let equipment: string[] = []
   try { equipment = JSON.parse(deal.equipment) } catch { /* ignore */ }
@@ -95,6 +224,11 @@ function Deal({ deal }: { deal: DealCard }) {
           {deal.notes && (
             <div className="text-[10.5px] text-muted leading-snug">{deal.notes}</div>
           )}
+          <button
+            onClick={e => { e.stopPropagation(); onEdit(deal) }}
+            className="flex items-center gap-1 text-[10.5px] text-muted hover:text-ink mt-1 border border-[#2A2A45] rounded px-2 py-0.5 transition-colors">
+            <Icon name="edit" size={11} /> Editar
+          </button>
         </div>
       )}
     </div>
@@ -102,11 +236,12 @@ function Deal({ deal }: { deal: DealCard }) {
 }
 
 function Column({
-  stage, deals, onAdd,
+  stage, deals, onAdd, onEdit,
 }: {
   stage: string
   deals: DealCard[]
   onAdd: (stage: string) => void
+  onEdit: (deal: DealCard) => void
 }) {
   const meta = STAGE_META[stage]
   const total = deals.reduce((s, d) => s + d.amount, 0)
@@ -142,7 +277,7 @@ function Column({
             Sin negocios
           </div>
         ) : (
-          deals.map(d => <Deal key={d.id} deal={d} />)
+          deals.map(d => <Deal key={d.id} deal={d} onEdit={onEdit} />)
         )}
       </div>
     </div>
@@ -266,6 +401,7 @@ export function PipelineClient({
   contacts: ContactOption[]
 }) {
   const [addingStage, setAddingStage] = useState<string | null>(null)
+  const [editingDeal, setEditingDeal] = useState<DealCard | null>(null)
 
   const totalDeals  = STAGES.reduce((s, st) => s + (byStage[st]?.length ?? 0), 0)
   const totalValue  = ['prospect','qualified','proposal','negotiation']
@@ -291,7 +427,7 @@ export function PipelineClient({
         <div className="flex gap-3 p-6 h-full" style={{ minWidth: 'max-content' }}>
           {STAGES.map(stage => (
             <Column key={stage} stage={stage} deals={byStage[stage] ?? []}
-              onAdd={setAddingStage} />
+              onAdd={setAddingStage} onEdit={setEditingDeal} />
           ))}
         </div>
       </div>
@@ -301,6 +437,13 @@ export function PipelineClient({
           stage={addingStage}
           contacts={contacts}
           onClose={() => setAddingStage(null)}
+        />
+      )}
+
+      {editingDeal && (
+        <EditDealModal
+          deal={editingDeal}
+          onClose={() => setEditingDeal(null)}
         />
       )}
     </div>
