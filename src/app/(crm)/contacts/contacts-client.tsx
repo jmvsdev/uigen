@@ -22,6 +22,8 @@ const CITIES = [
 ]
 
 const TYPES = ['Hospital privado', 'Clínica', 'Consultorio']
+const URGENCIES = ['caliente', 'tibio', 'frio', 'sin calificar']
+const URGENCY_LABEL: Record<string, string> = { caliente: 'Caliente', tibio: 'Tibio', frio: 'Frío', 'sin calificar': 'Sin calificar' }
 
 function formatDate(d: Date | null): string {
   if (!d) return '—'
@@ -43,15 +45,17 @@ export function ContactsClient({
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [cityFilter, setCityFilter] = useState('')
+  const [urgencyFilter, setUrgencyFilter] = useState('')
 
   const filtered = useMemo(() => {
     return contacts.filter(c => {
       if (typeFilter && c.type !== typeFilter) return false
       if (cityFilter && c.city !== cityFilter) return false
+      if (urgencyFilter && c.urgency !== urgencyFilter) return false
       if (search && !c.institution.toLowerCase().includes(search.toLowerCase())) return false
       return true
     })
-  }, [contacts, typeFilter, cityFilter, search])
+  }, [contacts, typeFilter, cityFilter, urgencyFilter, search])
 
   return (
     <div className="flex flex-col h-full">
@@ -96,8 +100,15 @@ export function ContactsClient({
           {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
 
-        {(typeFilter || cityFilter || search) && (
-          <button onClick={() => { setTypeFilter(''); setCityFilter(''); setSearch('') }}
+        <select value={urgencyFilter} onChange={e => setUrgencyFilter(e.target.value)}
+          className="bg-card border border-border/50 rounded-lg px-2.5 py-1.5 text-[12px]
+            text-muted focus:outline-none focus:border-purple2/50">
+          <option value="">Todas las urgencias</option>
+          {URGENCIES.map(u => <option key={u} value={u}>{URGENCY_LABEL[u]}</option>)}
+        </select>
+
+        {(typeFilter || cityFilter || urgencyFilter || search) && (
+          <button onClick={() => { setTypeFilter(''); setCityFilter(''); setUrgencyFilter(''); setSearch('') }}
             className="text-[11px] text-muted hover:text-ink flex items-center gap-1">
             <Icon name="x" size={12} /> Limpiar
           </button>

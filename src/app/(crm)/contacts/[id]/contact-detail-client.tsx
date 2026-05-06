@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Modal } from '@/components/ui/modal'
 import { Chip, URGENCY_COLORS } from '@/components/ui/chip'
 import { Icon } from '@/components/ui/icon'
-import { updateContact } from '../actions'
+import { updateContact, createActivity } from '../actions'
 
 type Contact = {
   id: string
@@ -41,9 +41,12 @@ function fmtDate(d: Date | null): string {
   return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+const today = new Date().toISOString().split('T')[0]
+
 export function ContactDetailClient({ contact: initial }: { contact: Contact }) {
   const [contact, setContact] = useState(initial)
   const [editOpen, setEditOpen] = useState(false)
+  const [actOpen, setActOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const router = useRouter()
 
@@ -53,6 +56,15 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
     await updateContact(contact.id, new FormData(e.currentTarget))
     setSaving(false)
     setEditOpen(false)
+    router.refresh()
+  }
+
+  async function handleActivity(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setSaving(true)
+    await createActivity(contact.id, new FormData(e.currentTarget))
+    setSaving(false)
+    setActOpen(false)
     router.refresh()
   }
 
@@ -129,7 +141,13 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
 
       {/* Activities */}
       <div className="bg-panel border border-border/30 rounded-xl p-4">
-        <h3 className="text-[11px] text-muted uppercase tracking-wider mb-3">Actividades</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-[11px] text-muted uppercase tracking-wider">Actividades</h3>
+          <button onClick={() => setActOpen(true)}
+            className="flex items-center gap-1 text-[11.5px] text-muted hover:text-ink border border-border/40 rounded-md px-2 py-1 transition-colors">
+            <Icon name="plus" size={12} /> Registrar
+          </button>
+        </div>
         {contact.activities.length === 0 ? (
           <p className="text-[12px] text-muted">Sin actividades registradas</p>
         ) : (
@@ -147,6 +165,43 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
           </div>
         )}
       </div>
+
+      {/* Activity modal */}
+      <Modal open={actOpen} onClose={() => setActOpen(false)} title="Registrar actividad">
+        <form onSubmit={handleActivity} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Tipo *</label>
+              <select name="type" required className={inputClass}>
+                <option value="call">Llamada</option>
+                <option value="email">Email</option>
+                <option value="visit">Visita</option>
+                <option value="meeting">Reunión</option>
+                <option value="note">Nota</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Fecha *</label>
+              <input name="date" type="date" required defaultValue={today} className={inputClass} />
+            </div>
+          </div>
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Notas</label>
+            <textarea name="notes" rows={3} className={inputClass + ' resize-none'} placeholder="Describe la actividad..." />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setActOpen(false)}
+              className="px-4 py-2 text-[12.5px] text-muted hover:text-ink">
+              Cancelar
+            </button>
+            <button type="submit" disabled={saving}
+              className="px-4 py-2 bg-purple2 hover:bg-[#8B4DF2] text-white rounded-lg
+                text-[12.5px] font-semibold disabled:opacity-60">
+              {saving ? 'Guardando...' : 'Guardar'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Edit modal */}
       <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Editar institución">
@@ -191,9 +246,9 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
             <label className="text-[11px] text-muted block mb-1">Urgencia</label>
             <select name="urgency" defaultValue={contact.urgency} className={inputClass}>
               <option value="sin calificar">Sin calificar</option>
-              <option value="calificado">Calificado</option>
-              <option value="urgente">Urgente</option>
-              <option value="no interesado">No interesado</option>
+              <option value="frio">Frío</option>
+              <option value="tibio">Tibio</option>
+              <option value="caliente">Caliente</option>
             </select>
           </div>
           <div className="flex justify-end gap-2 pt-2">

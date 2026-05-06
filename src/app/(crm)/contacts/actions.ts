@@ -41,10 +41,24 @@ export async function updateContact(id: string, formData: FormData) {
       contactName: String(formData.get('contactName') ?? ''),
       contactTitle: String(formData.get('contactTitle') ?? ''),
       urgency: String(formData.get('urgency') ?? 'sin calificar'),
+      lastContact: new Date(),
     },
   })
 
   revalidatePath('/contacts')
   revalidatePath(`/contacts/${id}`)
   return { success: true }
+}
+
+export async function createActivity(contactId: string, formData: FormData) {
+  const type  = String(formData.get('type') ?? 'note')
+  const notes = String(formData.get('notes') ?? '').trim()
+  const dateVal = String(formData.get('date') ?? '')
+  const date  = dateVal ? new Date(dateVal) : new Date()
+
+  await prisma.activity.create({ data: { contactId, type, notes, date } })
+  await prisma.contact.update({ where: { id: contactId }, data: { lastContact: date } })
+
+  revalidatePath(`/contacts/${contactId}`)
+  revalidatePath('/dashboard')
 }
