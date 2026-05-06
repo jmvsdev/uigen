@@ -1,0 +1,196 @@
+'use client'
+
+import { Icon } from '@/components/ui/icon'
+import { Chip } from '@/components/ui/chip'
+
+const STAGE_LABEL: Record<string, string> = {
+  prospect:    'Prospecto',
+  qualified:   'Calificado',
+  proposal:    'Propuesta',
+  negotiation: 'Negociación',
+}
+
+const STAGE_COLOR: Record<string, string> = {
+  prospect:    '#8888AA',
+  qualified:   '#3B82F6',
+  proposal:    '#F59E0B',
+  negotiation: '#7C3AED',
+}
+
+const ESTADO_COLOR: Record<string, string> = {
+  'Activo':      '#10B981',
+  'Por renovar': '#F59E0B',
+  'Vencido':     '#EF4444',
+}
+
+const ACTIVITY_ICON: Record<string, string> = {
+  call:    'phone',
+  email:   'mail',
+  visit:   'visit',
+  note:    'note',
+  meeting: 'contacts',
+}
+
+function fmtMXN(n: number) {
+  if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(1) + 'M'
+  if (n >= 1_000)     return '$' + (n / 1_000).toFixed(0) + 'K'
+  return '$' + n.toLocaleString('es-MX')
+}
+
+function diasRestantes(fechaVence: string) {
+  return Math.ceil((new Date(fechaVence).getTime() - Date.now()) / 86400000)
+}
+
+function fmtDate(iso: string) {
+  const d = new Date(iso)
+  const diff = Math.floor((Date.now() - d.getTime()) / 86400000)
+  if (diff === 0) return 'hoy'
+  if (diff === 1) return 'ayer'
+  if (diff < 7)  return `hace ${diff}d`
+  return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+}
+
+type StageCount = { stage: string; count: number; value: number }
+type Contract   = { id: string; numero: string; estado: string; fechaVence: string; monto: number; moneda: string; clienteNombre: string }
+type Activity   = { id: string; type: string; date: string; notes: string; institution: string }
+
+export function DashboardClient({
+  contactCount, hotContacts, pipelineValue, weightedValue,
+  activeDeals, stageCounts, contracts, activities,
+}: {
+  contactCount:  number
+  hotContacts:   number
+  pipelineValue: number
+  weightedValue: number
+  activeDeals:   number
+  stageCounts:   StageCount[]
+  contracts:     Contract[]
+  activities:    Activity[]
+}) {
+  const maxValue = Math.max(...stageCounts.map(s => s.value), 1)
+
+  return (
+    <div className="flex flex-col h-full overflow-y-auto">
+      <div className="px-6 py-4" style={{ borderBottom: '0.5px solid #2A2A45' }}>
+        <h1 className="text-[16px] font-semibold">Dashboard</h1>
+        <p className="text-[11px] text-muted mt-0.5">Vista general del CRM</p>
+      </div>
+
+      <div className="p-6 space-y-6">
+        {/* KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <KpiCard label="Contactos" value={contactCount} sub={`${hotContacts} calientes`} icon="contacts" color="#7C3AED" />
+          <KpiCard label="Pipeline total" value={fmtMXN(pipelineValue)} sub={`${fmtMXN(weightedValue)} ponderado`} icon="pipeline" color="#3B82F6" />
+          <KpiCard label="Negocios activos" value={activeDeals} sub="en progreso" icon="bars" color="#F59E0B" />
+          <KpiCard label="Contratos alertas" value={contracts.length} sub="vencen en 60 días" icon="contracts" color={contracts.length > 0 ? '#EF4444' : '#10B981'} />
+        </div>
+
+        {/* Pipeline funnel + Actividades */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Pipeline por etapa */}
+          <div className="bg-card border border-border/30 rounded-xl p-5">
+            <h2 className="text-[13px] font-semibold mb-4">Pipeline por etapa</h2>
+            {stageCounts.every(s => s.count === 0) ? (
+              <p className="text-muted text-sm py-4 text-center">Sin oportunidades activas</p>
+            ) : (
+              <div className="space-y-3">
+                {stageCounts.map(s => (
+                  <div key={s.stage}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[12px] font-medium" style={{ color: STAGE_COLOR[s.stage] }}>
+                        {STAGE_LABEL[s.stage]}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[11px] text-muted">{s.count} neg.</span>
+                        <span className="text-[12px] font-medium">{fmtMXN(s.value)}</span>
+                      </div>
+                    </div>
+                    <div className="h-1.5 bg-[#1A1A2E] rounded-full overflow-hidden">
+                      <div className="h-full rounded-full transition-all"
+                        style={{ width: `${(s.value / maxValue) * 100}%`, background: STAGE_COLOR[s.stage] }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Actividades recientes */}
+          <div className="bg-card border border-border/30 rounded-xl p-5">
+            <h2 className="text-[13px] font-semibold mb-4">Actividades recientes</h2>
+            {activities.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <Icon name="note" size={24} className="text-muted mb-2" />
+                <p className="text-muted text-sm">Sin actividades esta semana</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {activities.map(a => (
+                  <div key={a.id} className="flex items-start gap-3">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{ background: '#2A2A45' }}>
+                      <Icon name={ACTIVITY_ICON[a.type] ?? 'note'} size={13} className="text-muted" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[11.5px] font-medium truncate">{a.institution}</div>
+                      {a.notes && <div className="text-[10.5px] text-muted truncate">{a.notes}</div>}
+                    </div>
+                    <span className="text-[10px] text-muted flex-shrink-0">{fmtDate(a.date)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Contratos por vencer */}
+        {contracts.length > 0 && (
+          <div className="bg-card border border-border/30 rounded-xl p-5">
+            <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2">
+              <Icon name="alert" size={14} className="text-[#F59E0B]" />
+              Contratos que requieren atención
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {contracts.map(c => {
+                const dias = diasRestantes(c.fechaVence)
+                const color = dias < 0 ? '#EF4444' : dias <= 30 ? '#EF4444' : '#F59E0B'
+                return (
+                  <div key={c.id} className="rounded-lg p-3" style={{ background: color + '10', border: `0.5px solid ${color}30` }}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-mono font-medium">{c.numero}</span>
+                      <Chip color={ESTADO_COLOR[c.estado] ?? '#8888AA'}>{c.estado}</Chip>
+                    </div>
+                    <div className="text-[10.5px] text-muted truncate mb-2">{c.clienteNombre}</div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold" style={{ color }}>
+                        {dias < 0 ? `Venció hace ${Math.abs(dias)}d` : dias === 0 ? 'Vence hoy' : `${dias}d restantes`}
+                      </span>
+                      <span className="text-[11px] font-medium">${c.monto.toLocaleString('es-MX')} {c.moneda}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function KpiCard({ label, value, sub, icon, color }: {
+  label: string; value: number | string; sub: string; icon: string; color: string
+}) {
+  return (
+    <div className="bg-card border border-border/30 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[10.5px] text-muted uppercase tracking-wider">{label}</span>
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: color + '20', color }}>
+          <Icon name={icon} size={13} />
+        </div>
+      </div>
+      <div className="text-[22px] font-semibold leading-none" style={{ color }}>{value}</div>
+      <div className="text-[10.5px] text-muted mt-1">{sub}</div>
+    </div>
+  )
+}

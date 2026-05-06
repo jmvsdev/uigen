@@ -36,6 +36,7 @@ async function main() {
 
   await seedContacts()
   await seedContracts()
+  await seedDeals()
 
   // ── Survey Template ────────────────────────────────────────────────────────
   const existing = await prisma.surveyTemplate.findFirst({ where: { name: "Prospección Comercial" } })
@@ -435,6 +436,46 @@ async function seedContracts() {
     created++
   }
   console.log(`✓ Contracts seeded: ${created} registros`)
+}
+
+async function seedDeals() {
+  const count = await prisma.deal.count()
+  if (count > 0) {
+    console.log(`✓ Deals already seeded (${count} records), skipping`)
+    return
+  }
+
+  const find = (namePart: string) =>
+    prisma.contact.findFirst({ where: { institution: { contains: namePart } }, select: { id: true } })
+
+  const rows = [
+    { search: 'CHRISTUS MUGUERZA SISTEMAS', stage: 'negotiation', amount: 480000, probability: 75, equipment: '["ultrasonido"]', daysInStage: 8, closingDate: new Date('2026-06-30'), notes: 'Cliente interesado en 2 equipos para UCI. Solicita propuesta con financiamiento.' },
+    { search: 'SUCURSAL SUR',               stage: 'proposal',     amount: 320000, probability: 50, equipment: '["monitor"]',      daysInStage: 12, closingDate: new Date('2026-07-15'), notes: 'Propuesta enviada. Pendiente respuesta de compras.' },
+    { search: 'DEL VALLE',                  stage: 'proposal',     amount: 650000, probability: 50, equipment: '["ventilador"]',   daysInStage: 5,  closingDate: new Date('2026-08-01'), notes: 'Demo agendada próxima semana. Expansión UCI.' },
+    { search: 'DOCTORS HOSPITAL',           stage: 'negotiation',  amount: 890000, probability: 75, equipment: '["rayos"]',        daysInStage: 3,  closingDate: new Date('2026-07-31'), notes: 'En negociación de precio. Financiamiento 18 meses.' },
+    { search: 'OCA',                         stage: 'qualified',    amount: 210000, probability: 25, equipment: '["desfibrilador"]',daysInStage: 15, closingDate: new Date('2026-09-30'), notes: 'Primer contacto positivo. Pendiente reunión con dirección.' },
+    { search: 'SAN BARTOLO',                stage: 'won',          amount: 95000,  probability: 100, equipment: '["monitor"]',     daysInStage: 0,  closingDate: new Date('2026-04-20'), notes: 'Cerrado. Contrato firmado.' },
+    { search: 'OBISPADO',                   stage: 'proposal',     amount: 1200000, probability: 50, equipment: '["ventilador","monitor"]', daysInStage: 6, closingDate: new Date('2026-06-15'), notes: 'Deal de alto valor. Licitación interna en resolución.' },
+    { search: 'SUPERA MEXFAM',              stage: 'prospect',     amount: 180000, probability: 10, equipment: '["ultrasonido"]', daysInStage: 2,  closingDate: new Date('2026-10-01'), notes: 'Contacto inicial. Interés en equipo portátil.' },
+    { search: 'NACERES',                    stage: 'prospect',     amount: 95000,  probability: 10, equipment: '["monitor"]',     daysInStage: 1,  closingDate: new Date('2026-11-01'), notes: 'Referido por otro cliente. Evaluando presupuesto.' },
+    { search: 'QUIRÚRGICO SUR',             stage: 'lost',         amount: 320000, probability: 0,  equipment: '["rayos"]',       daysInStage: 0,  closingDate: new Date('2026-03-15'), notes: 'Perdido ante competencia. Precio no competitivo.' },
+  ]
+
+  let created = 0
+  for (const row of rows) {
+    const contact = await find(row.search)
+    if (!contact) { console.log(`  ⚠ Contact not found: ${row.search}`); continue }
+    await prisma.deal.create({
+      data: {
+        stage: row.stage, amount: row.amount, probability: row.probability,
+        equipment: row.equipment, daysInStage: row.daysInStage,
+        closingDate: row.closingDate, notes: row.notes,
+        contactId: contact.id,
+      },
+    })
+    created++
+  }
+  console.log(`✓ Deals seeded: ${created} registros`)
 }
 
 main()
