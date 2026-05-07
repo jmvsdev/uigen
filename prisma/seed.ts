@@ -39,6 +39,7 @@ async function main() {
   await seedDeals()
   await enrichContactUrgencies()
   await seedActivities()
+  await seedProjects(admin.id, s1.id, s2.id)
 
   // ── Survey Template ────────────────────────────────────────────────────────
   const existing = await prisma.surveyTemplate.findFirst({ where: { name: "Prospección Comercial" } })
@@ -572,6 +573,79 @@ async function seedActivities() {
     created++
   }
   console.log(`✓ Activities seeded: ${created} registros`)
+}
+
+async function seedProjects(adminId: string, s1Id: string, s2Id: string) {
+  const count = await prisma.project.count()
+  if (count > 0) {
+    console.log(`✓ Projects already seeded (${count} records), skipping`)
+    return
+  }
+
+  const projects = [
+    {
+      name: 'Expansión UCI — CHRISTUS MUGUERZA SISTEMAS',
+      userId: adminId,
+      messages: JSON.stringify([
+        { role: 'user', content: 'Necesito rastrear el progreso de la licitación de ventiladores para UCI.' },
+        { role: 'assistant', content: 'Entendido. He creado este proyecto para centralizar documentos y seguimiento del proceso.' },
+        { role: 'user', content: 'La propuesta fue enviada el 15 de abril. Esperamos respuesta en 2 semanas.' },
+      ]),
+    },
+    {
+      name: 'Renovación contratos Q3 2026',
+      userId: adminId,
+      messages: JSON.stringify([
+        { role: 'user', content: 'Necesito lista de contratos por vencer antes del 30 de septiembre.' },
+        { role: 'assistant', content: 'CTR-2026-001 (CHRISTUS, vence mayo), CTR-2026-003 (Maternidad, vence junio), CTR-2026-004 (Oncología, vence junio).' },
+        { role: 'user', content: 'Priorizar Oncología, ya confirmaron renovación.' },
+        { role: 'assistant', content: 'CTR-2026-004 marcado como prioritario. ¿Quieres que genere un borrador de propuesta de renovación?' },
+      ]),
+    },
+    {
+      name: 'Prospección zona Cadereyta',
+      userId: s2Id,
+      messages: JSON.stringify([
+        { role: 'user', content: 'Tengo 3 clínicas en Cadereyta pendientes de primera visita.' },
+        { role: 'assistant', content: 'Registradas: Clínica San Andrés, Virginia, Clínica Valle. ¿Quieres agendar ruta de visita?' },
+      ]),
+    },
+    {
+      name: 'Encuesta campo — Monterrey Centro',
+      userId: s1Id,
+      messages: JSON.stringify([
+        { role: 'user', content: 'Terminé las 8 encuestas de hoy en Monterrey Centro.' },
+        { role: 'assistant', content: '8 encuestas registradas. 2 leads high tier (Ana García, Lucía Torres) listos para seguimiento comercial.' },
+        { role: 'user', content: 'Ana García es la más prometedora, tiene una ferretería grande.' },
+        { role: 'assistant', content: 'Anotado. Score 87/100 — calificada como caliente. ¿La convierto a contacto CRM?' },
+        { role: 'user', content: 'Sí, procede.' },
+      ]),
+    },
+    {
+      name: 'Deal DOCTORS HOSPITAL — Rayos X',
+      userId: adminId,
+      messages: JSON.stringify([
+        { role: 'user', content: 'El comité de compras aprobó avanzar. Piden financiamiento a 18 meses.' },
+        { role: 'assistant', content: 'Deal actualizado a etapa Negociación. TIR estimada 12% — financiamiento viable.' },
+        { role: 'user', content: 'Reunión agendada para el jueves con el director administrativo.' },
+      ]),
+    },
+    {
+      name: 'Análisis competencia Q2',
+      userId: adminId,
+      messages: JSON.stringify([
+        { role: 'user', content: '¿Qué equipos perdimos ante competencia este trimestre?' },
+        { role: 'assistant', content: 'Deal perdido: Quirúrgico Sur (rayos X, $320K). Razón: precio no competitivo.' },
+      ]),
+    },
+  ]
+
+  for (const p of projects) {
+    await prisma.project.create({
+      data: { name: p.name, userId: p.userId, messages: p.messages },
+    })
+  }
+  console.log(`✓ Projects seeded: ${projects.length} proyectos`)
 }
 
 main()
