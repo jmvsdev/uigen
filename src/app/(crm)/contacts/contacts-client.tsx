@@ -35,6 +35,10 @@ function formatDate(d: Date | null): string {
   return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
 }
 
+const URGENCY_RANK: Record<string, number> = { caliente: 0, tibio: 1, frio: 2, 'sin calificar': 3 }
+
+type SortKey = 'institution' | 'lastContact' | 'urgency'
+
 export function ContactsClient({
   contacts,
   onAdd,
@@ -46,17 +50,29 @@ export function ContactsClient({
   const [typeFilter, setTypeFilter] = useState('')
   const [cityFilter, setCityFilter] = useState('')
   const [urgencyFilter, setUrgencyFilter] = useState('')
+  const [sortBy, setSortBy] = useState<SortKey>('institution')
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
-    return contacts.filter(c => {
+    const list = contacts.filter(c => {
       if (typeFilter && c.type !== typeFilter) return false
       if (cityFilter && c.city !== cityFilter) return false
       if (urgencyFilter && c.urgency !== urgencyFilter) return false
       if (q && !c.institution.toLowerCase().includes(q) && !c.phone.includes(q)) return false
       return true
     })
-  }, [contacts, typeFilter, cityFilter, urgencyFilter, search])
+    if (sortBy === 'lastContact') {
+      list.sort((a, b) => {
+        if (!a.lastContact && !b.lastContact) return 0
+        if (!a.lastContact) return 1
+        if (!b.lastContact) return -1
+        return new Date(b.lastContact).getTime() - new Date(a.lastContact).getTime()
+      })
+    } else if (sortBy === 'urgency') {
+      list.sort((a, b) => (URGENCY_RANK[a.urgency] ?? 9) - (URGENCY_RANK[b.urgency] ?? 9))
+    }
+    return list
+  }, [contacts, typeFilter, cityFilter, urgencyFilter, search, sortBy])
 
   return (
     <div className="flex flex-col h-full">
@@ -106,6 +122,14 @@ export function ContactsClient({
             text-muted focus:outline-none focus:border-purple2/50">
           <option value="">Todas las urgencias</option>
           {URGENCIES.map(u => <option key={u} value={u}>{URGENCY_LABEL[u]}</option>)}
+        </select>
+
+        <select value={sortBy} onChange={e => setSortBy(e.target.value as SortKey)}
+          className="bg-card border border-border/50 rounded-lg px-2.5 py-1.5 text-[12px]
+            text-muted focus:outline-none focus:border-purple2/50 ml-auto">
+          <option value="institution">A → Z</option>
+          <option value="lastContact">Último contacto</option>
+          <option value="urgency">Urgencia</option>
         </select>
 
         {(typeFilter || cityFilter || urgencyFilter || search) && (
