@@ -24,7 +24,7 @@ export default async function DashboardPage() {
 
       prisma.activity.findMany({
         where: { date: { gte: weekAgo } },
-        include: { contact: { select: { institution: true } } },
+        include: { contact: { select: { id: true, institution: true } } },
         orderBy: { date: 'desc' },
         take: 6,
       }),
@@ -66,6 +66,7 @@ export default async function DashboardPage() {
         date:        a.date.toISOString(),
         notes:       a.notes,
         institution: a.contact.institution,
+        contactId:   a.contact.id,
       }))}
     />
   )

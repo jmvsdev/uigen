@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Icon } from '@/components/ui/icon'
 import { Chip } from '@/components/ui/chip'
 
@@ -52,7 +53,7 @@ function fmtDate(iso: string) {
 
 type StageCount = { stage: string; count: number; value: number }
 type Contract   = { id: string; numero: string; estado: string; fechaVence: string; monto: number; moneda: string; clienteNombre: string }
-type Activity   = { id: string; type: string; date: string; notes: string; institution: string }
+type Activity   = { id: string; type: string; date: string; notes: string; institution: string; contactId: string }
 
 export function DashboardClient({
   contactCount, hotContacts, pipelineValue, weightedValue,
@@ -79,10 +80,10 @@ export function DashboardClient({
       <div className="p-6 space-y-6">
         {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <KpiCard label="Contactos" value={contactCount} sub={`${hotContacts} calientes`} icon="contacts" color="#7C3AED" />
-          <KpiCard label="Pipeline total" value={fmtMXN(pipelineValue)} sub={`${fmtMXN(weightedValue)} ponderado`} icon="pipeline" color="#3B82F6" />
-          <KpiCard label="Negocios activos" value={activeDeals} sub="en progreso" icon="bars" color="#F59E0B" />
-          <KpiCard label="Contratos alertas" value={contracts.length} sub="vencen en 60 días" icon="contracts" color={contracts.length > 0 ? '#EF4444' : '#10B981'} />
+          <Link href="/contacts"><KpiCard label="Contactos" value={contactCount} sub={`${hotContacts} calientes`} icon="contacts" color="#7C3AED" /></Link>
+          <Link href="/pipeline"><KpiCard label="Pipeline total" value={fmtMXN(pipelineValue)} sub={`${fmtMXN(weightedValue)} ponderado`} icon="pipeline" color="#3B82F6" /></Link>
+          <Link href="/pipeline"><KpiCard label="Negocios activos" value={activeDeals} sub="en progreso" icon="bars" color="#F59E0B" /></Link>
+          <Link href="/contracts"><KpiCard label="Contratos alertas" value={contracts.length} sub="vencen en 60 días" icon="contracts" color={contracts.length > 0 ? '#EF4444' : '#10B981'} /></Link>
         </div>
 
         {/* Pipeline funnel + Actividades */}
@@ -126,7 +127,8 @@ export function DashboardClient({
             ) : (
               <div className="space-y-3">
                 {activities.map(a => (
-                  <div key={a.id} className="flex items-start gap-3">
+                  <Link key={a.id} href={`/contacts/${a.contactId}`}
+                    className="flex items-start gap-3 rounded-lg hover:bg-[#12121F] -mx-2 px-2 py-1.5 transition-colors">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                       style={{ background: '#2A2A45' }}>
                       <Icon name={ACTIVITY_ICON[a.type] ?? 'note'} size={13} className="text-muted" />
@@ -136,7 +138,7 @@ export function DashboardClient({
                       {a.notes && <div className="text-[10.5px] text-muted truncate">{a.notes}</div>}
                     </div>
                     <span className="text-[10px] text-muted flex-shrink-0">{fmtDate(a.date)}</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -155,7 +157,9 @@ export function DashboardClient({
                 const dias = diasRestantes(c.fechaVence)
                 const color = dias < 0 ? '#EF4444' : dias <= 30 ? '#EF4444' : '#F59E0B'
                 return (
-                  <div key={c.id} className="rounded-lg p-3" style={{ background: color + '10', border: `0.5px solid ${color}30` }}>
+                  <Link key={c.id} href="/contracts"
+                    className="block rounded-lg p-3 transition-opacity hover:opacity-80"
+                    style={{ background: color + '10', border: `0.5px solid ${color}30` }}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-[11px] font-mono font-medium">{c.numero}</span>
                       <Chip color={ESTADO_COLOR[c.estado] ?? '#8888AA'}>{c.estado}</Chip>
@@ -167,7 +171,7 @@ export function DashboardClient({
                       </span>
                       <span className="text-[11px] font-medium">${c.monto.toLocaleString('es-MX')} {c.moneda}</span>
                     </div>
-                  </div>
+                  </Link>
                 )
               })}
             </div>
@@ -182,7 +186,7 @@ function KpiCard({ label, value, sub, icon, color }: {
   label: string; value: number | string; sub: string; icon: string; color: string
 }) {
   return (
-    <div className="bg-card border border-border/30 rounded-xl p-4">
+    <div className="bg-card border border-border/30 rounded-xl p-4 hover:border-[#3a3a5a] transition-colors cursor-pointer">
       <div className="flex items-center justify-between mb-3">
         <span className="text-[10.5px] text-muted uppercase tracking-wider">{label}</span>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: color + '20', color }}>
