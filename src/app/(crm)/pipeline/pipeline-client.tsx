@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Icon } from '@/components/ui/icon'
 import { createDeal, updateDeal, deleteDeal } from './actions'
 
@@ -224,11 +225,19 @@ function Deal({
           {deal.notes && (
             <div className="text-[10.5px] text-muted leading-snug">{deal.notes}</div>
           )}
-          <button
-            onClick={e => { e.stopPropagation(); onEdit(deal) }}
-            className="flex items-center gap-1 text-[10.5px] text-muted hover:text-ink mt-1 border border-[#2A2A45] rounded px-2 py-0.5 transition-colors">
-            <Icon name="edit" size={11} /> Editar
-          </button>
+          <div className="flex items-center gap-2 mt-1">
+            <button
+              onClick={e => { e.stopPropagation(); onEdit(deal) }}
+              className="flex items-center gap-1 text-[10.5px] text-muted hover:text-ink border border-[#2A2A45] rounded px-2 py-0.5 transition-colors">
+              <Icon name="edit" size={11} /> Editar
+            </button>
+            <Link
+              href={`/contacts/${deal.contactId}`}
+              onClick={e => e.stopPropagation()}
+              className="flex items-center gap-1 text-[10.5px] text-purple2 hover:underline">
+              Ver contacto →
+            </Link>
+          </div>
         </div>
       )}
     </div>
