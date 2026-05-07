@@ -564,13 +564,18 @@ async function seedActivities() {
   ]
 
   let created = 0
+  const latestByContact = new Map<string, Date>()
   for (const row of rows) {
     const contact = await find(row.search)
     if (!contact) { console.log(`  ⚠ Contact not found for activity: ${row.search}`); continue }
     await prisma.activity.create({ data: { contactId: contact.id, type: row.type, date: row.date, notes: row.notes } })
-    // update lastContact
-    await prisma.contact.update({ where: { id: contact.id }, data: { lastContact: row.date } })
+    const prev = latestByContact.get(contact.id)
+    if (!prev || row.date > prev) latestByContact.set(contact.id, row.date)
     created++
+  }
+  // Set lastContact to the most recent activity per contact
+  for (const [id, date] of latestByContact) {
+    await prisma.contact.update({ where: { id }, data: { lastContact: date } })
   }
   console.log(`✓ Activities seeded: ${created} registros`)
 }
