@@ -6,22 +6,23 @@ import { Icon } from '@/components/ui/icon'
 import type { SessionPayload } from '@/lib/auth'
 
 const NAV = [
-  { href: '/dashboard', label: 'Dashboard',  icon: 'dashboard' },
-  { href: '/contacts',  label: 'Contactos',  icon: 'contacts'  },
-  { href: '/pipeline',  label: 'Pipeline',   icon: 'pipeline'  },
-  { href: '/contracts', label: 'Contratos',  icon: 'contracts' },
-  { href: '/projects',  label: 'Proyectos',  icon: 'projects'  },
-  { href: '/surveys',   label: 'Encuestas',  icon: 'surveys'   },
-  { href: '/reports',   label: 'Reportes',   icon: 'bars'      },
+  { href: '/dashboard', label: 'Dashboard',  icon: 'dashboard', badgeKey: null      },
+  { href: '/contacts',  label: 'Contactos',  icon: 'contacts',  badgeKey: null      },
+  { href: '/pipeline',  label: 'Pipeline',   icon: 'pipeline',  badgeKey: null      },
+  { href: '/contracts', label: 'Contratos',  icon: 'contracts', badgeKey: 'contracts' as const },
+  { href: '/projects',  label: 'Proyectos',  icon: 'projects',  badgeKey: null      },
+  { href: '/surveys',   label: 'Encuestas',  icon: 'surveys',   badgeKey: 'surveys' as const  },
+  { href: '/reports',   label: 'Reportes',   icon: 'bars',      badgeKey: null      },
 ]
 
 interface ShellProps {
   children: React.ReactNode
   session: SessionPayload
   userName: string | null
+  badges?: { surveys: number; contracts: number }
 }
 
-export function Shell({ children, session, userName }: ShellProps) {
+export function Shell({ children, session, userName, badges }: ShellProps) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -45,6 +46,7 @@ export function Shell({ children, session, userName }: ShellProps) {
         <nav className="flex-1 px-2.5 py-3 space-y-0.5">
           {NAV.map(item => {
             const active = pathname.startsWith(item.href)
+            const badgeCount = item.badgeKey ? (badges?.[item.badgeKey] ?? 0) : 0
             return (
               <button key={item.href} onClick={() => router.push(item.href)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-[12.5px] font-medium transition-colors
@@ -53,7 +55,15 @@ export function Shell({ children, session, userName }: ShellProps) {
                     : 'text-muted hover:text-ink hover:bg-[#17172a]'}`}>
                 <Icon name={item.icon} size={15} />
                 <span>{item.label}</span>
-                {active && <span className="ml-auto w-1 h-4 rounded-full bg-purple2" />}
+                <span className="ml-auto flex items-center gap-1.5">
+                  {badgeCount > 0 && (
+                    <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold text-white"
+                      style={{ background: item.badgeKey === 'contracts' ? '#EF4444' : '#F59E0B' }}>
+                      {badgeCount}
+                    </span>
+                  )}
+                  {active && <span className="w-1 h-4 rounded-full bg-purple2" />}
+                </span>
               </button>
             )
           })}

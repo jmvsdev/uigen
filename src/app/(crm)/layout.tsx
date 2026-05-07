@@ -11,13 +11,20 @@ export default async function CRMLayout({
   const session = await getSession()
   if (!session) redirect('/login')
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { name: true },
-  })
+  const in60 = new Date(Date.now() + 60 * 86400000)
+
+  const [user, pendingSurveys, expiringContracts] = await Promise.all([
+    prisma.user.findUnique({ where: { id: session.userId }, select: { name: true } }),
+    prisma.surveySubmission.count({ where: { status: 'pending' } }),
+    prisma.contract.count({ where: { fechaVence: { lte: in60 }, estado: { not: 'Cancelado' } } }),
+  ])
 
   return (
-    <Shell session={session} userName={user?.name ?? null}>
+    <Shell
+      session={session}
+      userName={user?.name ?? null}
+      badges={{ surveys: pendingSurveys, contracts: expiringContracts }}
+    >
       {children}
     </Shell>
   )
