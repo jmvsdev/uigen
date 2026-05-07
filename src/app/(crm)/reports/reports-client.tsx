@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Chip } from '@/components/ui/chip'
 
 const STAGE_LABEL: Record<string, string> = {
@@ -143,7 +144,8 @@ export function ReportsClient({
             ) : (
               <div className="divide-y divide-[#1A1A2E]">
                 {topContacts.map(c => (
-                  <div key={c.id} className="flex items-center justify-between py-2.5">
+                  <Link key={c.id} href={`/contacts/${c.id}`}
+                    className="flex items-center justify-between py-2.5 hover:bg-[#12121F] -mx-3 px-3 rounded transition-colors">
                     <div className="flex-1 min-w-0 pr-4">
                       <div className="text-[12.5px] font-medium truncate">{c.institution}</div>
                       <div className="text-[10.5px] text-muted">{c.city}</div>
@@ -159,7 +161,7 @@ export function ReportsClient({
                         <div className="text-[9px] text-muted uppercase">actividades</div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
