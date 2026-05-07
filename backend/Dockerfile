@@ -11,4 +11,4 @@ RUN npx prisma generate
 COPY src ./src
 
 EXPOSE 4000
-CMD ["sh", "-c", "npx prisma migrate deploy && node src/index.js"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node src/seed.js && node src/index.js"]

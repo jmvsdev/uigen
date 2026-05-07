@@ -118,13 +118,12 @@ export function ContactsClient({
       {/* Table */}
       <div className="flex-1 overflow-y-auto">
         {/* Header row */}
-        <div className="grid grid-cols-[2fr_1fr_1fr_120px_80px] px-6 py-2 text-[10px] text-muted uppercase tracking-wider"
+        <div className="grid grid-cols-[2fr_1fr_1fr_120px] px-6 py-2 text-[10px] text-muted uppercase tracking-wider"
           style={{ borderBottom: '0.5px solid #2A2A45' }}>
           <div>Institución</div>
           <div>Ciudad</div>
           <div>Urgencia</div>
           <div>Último contacto</div>
-          <div></div>
         </div>
 
         {filtered.length === 0 && (
@@ -134,8 +133,8 @@ export function ContactsClient({
         )}
 
         {filtered.map(c => (
-          <div key={c.id}
-            className="grid grid-cols-[2fr_1fr_1fr_120px_80px] px-6 py-3 items-center hover:bg-[#12121F] transition-colors"
+          <Link key={c.id} href={`/contacts/${c.id}`}
+            className="grid grid-cols-[2fr_1fr_1fr_120px] px-6 py-3 items-center hover:bg-[#12121F] transition-colors cursor-pointer"
             style={{ borderBottom: '0.5px solid #1A1A2E' }}>
             <div>
               <div className="text-[12.5px] font-medium truncate pr-4">{c.institution}</div>
@@ -148,13 +147,7 @@ export function ContactsClient({
               </Chip>
             </div>
             <div className="text-[11px] text-muted">{formatDate(c.lastContact)}</div>
-            <div>
-              <Link href={`/contacts/${c.id}`}
-                className="text-[11.5px] text-purple2 hover:text-[#8B4DF2] font-medium">
-                Ver →
-              </Link>
-            </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

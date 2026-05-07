@@ -1,0 +1,16 @@
+node_modules
+.next
+prisma
+docs
+*.png
+*.xlsx
+*.docx
+*.py
+*.ts
+*.tsx
+*.mts
+*.mjs
+*.json
+!package.json
+serve.js
+server.py
