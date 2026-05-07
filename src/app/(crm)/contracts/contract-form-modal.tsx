@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { Modal } from '@/components/ui/modal'
 import { createContract, updateContract, deleteContract } from './actions'
 
@@ -145,7 +146,15 @@ export function ContractFormModal({
         </div>
 
         <div>
-          <label className="text-[11px] text-muted block mb-1">Cliente *</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-[11px] text-muted">Cliente *</label>
+            {isEdit && form.contactId && (
+              <Link href={`/contacts/${form.contactId}`}
+                className="text-[10.5px] text-purple2 hover:underline">
+                Ver contacto →
+              </Link>
+            )}
+          </div>
           <select value={form.contactId} onChange={e => set('contactId', e.target.value)} className={inputCls}>
             <option value="">Seleccionar institución...</option>
             {contacts.map(c => <option key={c.id} value={c.id}>{c.institution}</option>)}

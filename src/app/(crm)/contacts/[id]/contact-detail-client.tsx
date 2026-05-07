@@ -115,7 +115,12 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
   const [dealOpen, setDealOpen]   = useState(false)
   const [saving, setSaving]       = useState(false)
   const [dealEquip, setDealEquip] = useState<string[]>([])
+  const [dealStage, setDealStage] = useState('prospect')
   const router = useRouter()
+
+  const PROB_BY_STAGE: Record<string, number> = {
+    prospect: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0,
+  }
 
   async function handleEdit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -141,9 +146,9 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
     setSaving(true)
     await createDeal({
       contactId:   contact.id,
-      stage:       String(fd.get('stage')),
+      stage:       dealStage,
       amount:      Number(fd.get('amount')),
-      probability: Number(fd.get('probability') ?? 10),
+      probability: PROB_BY_STAGE[dealStage] ?? 10,
       equipment:   dealEquip,
       notes:       String(fd.get('notes') ?? ''),
       closingDate: String(fd.get('closingDate') ?? '') || null,
@@ -151,6 +156,7 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
     setSaving(false)
     setDealOpen(false)
     setDealEquip([])
+    setDealStage('prospect')
     router.refresh()
   }
 
@@ -353,12 +359,12 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
       {/* ── Modals ── */}
 
       {/* New deal modal */}
-      <Modal open={dealOpen} onClose={() => { setDealOpen(false); setDealEquip([]) }} title="Nuevo negocio">
+      <Modal open={dealOpen} onClose={() => { setDealOpen(false); setDealEquip([]); setDealStage('prospect') }} title="Nuevo negocio">
         <form onSubmit={handleDeal} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-[11px] text-muted block mb-1">Etapa *</label>
-              <select name="stage" required className={inputClass}>
+              <select value={dealStage} onChange={e => setDealStage(e.target.value)} className={inputClass}>
                 {Object.entries(STAGE_LABEL).filter(([k]) => !['won','lost'].includes(k)).map(([v, l]) => (
                   <option key={v} value={v}>{l}</option>
                 ))}
@@ -368,6 +374,12 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
               <label className="text-[11px] text-muted block mb-1">Monto (MXN) *</label>
               <input name="amount" type="number" required min={0} step={1000} className={inputClass} />
             </div>
+          </div>
+          <div className="flex items-center gap-2 text-[11.5px] text-muted">
+            <span>Probabilidad auto-asignada:</span>
+            <span className="font-semibold" style={{ color: PROB_BY_STAGE[dealStage] >= 75 ? '#10B981' : PROB_BY_STAGE[dealStage] >= 50 ? '#F59E0B' : '#8888AA' }}>
+              {PROB_BY_STAGE[dealStage]}%
+            </span>
           </div>
           <div>
             <label className="text-[11px] text-muted block mb-1">Fecha de cierre</label>
@@ -467,6 +479,10 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
               <label className="text-[11px] text-muted block mb-1">Email</label>
               <input name="email" defaultValue={contact.email} className={inputClass} />
             </div>
+          </div>
+          <div>
+            <label className="text-[11px] text-muted block mb-1">Dirección</label>
+            <input name="address" defaultValue={contact.address} className={inputClass} />
           </div>
           <div>
             <label className="text-[11px] text-muted block mb-1">Nombre del contacto</label>
