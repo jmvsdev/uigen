@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Modal } from '@/components/ui/modal'
 import { Chip, URGENCY_COLORS } from '@/components/ui/chip'
 import { Icon } from '@/components/ui/icon'
+import Link from 'next/link'
 import { updateContact, createActivity } from '../actions'
 import { createDeal } from '@/app/(crm)/pipeline/actions'
 
@@ -158,6 +159,14 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-5">
+
+      {/* Breadcrumb */}
+      <div>
+        <Link href="/contacts" className="flex items-center gap-1.5 text-[11.5px] text-muted hover:text-ink transition-colors w-fit">
+          <Icon name="chevron" size={12} className="rotate-180" />
+          Contactos
+        </Link>
+      </div>
 
       {/* Header */}
       <div className="flex items-start justify-between">

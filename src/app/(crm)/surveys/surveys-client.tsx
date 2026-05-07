@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/icon'
 import { Chip } from '@/components/ui/chip'
+import { validateSubmission, rejectSubmission, convertLeadToContact } from './actions'
 
 const STATUS_LABEL: Record<string, string> = {
   pending: 'Pendiente', validated: 'Validado', rejected: 'Rechazado',
@@ -17,13 +19,7 @@ const TIER_LABEL: Record<string, string> = {
   high: 'Alto', medium: 'Medio', low: 'Bajo',
 }
 
-type Template = {
-  id: string
-  name: string
-  description: string | null
-  isActive: boolean
-  submissionCount: number
-}
+type Template   = { id: string; name: string; description: string | null; isActive: boolean; submissionCount: number }
 type StatusStat = { status: string; count: number }
 type TierStat   = { tier: string; count: number; avgScore: number }
 type Submission = {
@@ -37,6 +33,7 @@ type Submission = {
   leadCompany: string | null
   address: string | null
   createdAt: string
+  alreadyConverted: boolean
 }
 
 function fmtDate(iso: string) {
@@ -60,18 +57,35 @@ function ScoreBar({ score }: { score: number }) {
   )
 }
 
+function KpiCard({ label, value, color, icon }: { label: string; value: number; color: string; icon: string }) {
+  return (
+    <div className="bg-card border border-border/30 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[10.5px] text-muted uppercase tracking-wider">{label}</span>
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: color + '20', color }}>
+          <Icon name={icon} size={13} />
+        </div>
+      </div>
+      <div className="text-[22px] font-semibold leading-none" style={{ color }}>{value}</div>
+    </div>
+  )
+}
+
 export function SurveysClient({
   templates, totalSubmissions, pending,
   submissionsByStatus, leadsByTier, recentSubmissions,
 }: {
-  templates:          Template[]
-  totalSubmissions:   number
-  pending:            number
+  templates:           Template[]
+  totalSubmissions:    number
+  pending:             number
   submissionsByStatus: StatusStat[]
-  leadsByTier:        TierStat[]
-  recentSubmissions:  Submission[]
+  leadsByTier:         TierStat[]
+  recentSubmissions:   Submission[]
 }) {
+  const router = useRouter()
   const [statusFilter, setStatusFilter] = useState('all')
+  const [busy, setBusy]                 = useState<string | null>(null)
+  const [converting, setConverting]     = useState<Submission | null>(null)
 
   const totalLeads = leadsByTier.reduce((s, r) => s + r.count, 0)
   const maxTier    = Math.max(...leadsByTier.map(r => r.count), 1)
@@ -80,6 +94,28 @@ export function SurveysClient({
   const filtered = statusFilter === 'all'
     ? recentSubmissions
     : recentSubmissions.filter(s => s.status === statusFilter)
+
+  async function handleValidate(id: string) {
+    setBusy(id)
+    await validateSubmission(id)
+    setBusy(null)
+  }
+
+  async function handleReject(id: string) {
+    setBusy(id)
+    await rejectSubmission(id)
+    setBusy(null)
+  }
+
+  async function handleConvert(sub: Submission) {
+    setBusy(sub.id)
+    const result = await convertLeadToContact(sub.id)
+    setBusy(null)
+    setConverting(null)
+    if ('contactId' in result) {
+      router.push(`/contacts/${result.contactId}`)
+    }
+  }
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
@@ -96,17 +132,17 @@ export function SurveysClient({
 
         {/* KPI cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <KpiCard label="Plantillas" value={templates.length} color="#7C3AED" icon="surveys" />
-          <KpiCard label="Encuestas totales" value={totalSubmissions} color="#3B82F6" icon="note" />
-          <KpiCard label="Pendientes revisar" value={pending} color={pending > 0 ? '#F59E0B' : '#10B981'} icon="alert" />
-          <KpiCard label="Leads generados" value={totalLeads} color="#10B981" icon="contacts" />
+          <KpiCard label="Plantillas"        value={templates.length}  color="#7C3AED" icon="surveys"   />
+          <KpiCard label="Encuestas totales" value={totalSubmissions}   color="#3B82F6" icon="note"      />
+          <KpiCard label="Pendientes"        value={pending}           color={pending > 0 ? '#F59E0B' : '#10B981'} icon="alert" />
+          <KpiCard label="Leads generados"   value={totalLeads}        color="#10B981" icon="contacts"  />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
           {/* Templates */}
           <div className="bg-card border border-border/30 rounded-xl p-5">
-            <h2 className="text-[13px] font-semibold mb-4">Plantillas activas</h2>
+            <h2 className="text-[13px] font-semibold mb-4">Plantillas</h2>
             {templates.length === 0 ? (
               <p className="text-muted text-sm py-4 text-center">Sin plantillas</p>
             ) : (
@@ -134,7 +170,7 @@ export function SurveysClient({
             )}
           </div>
 
-          {/* Lead tiers + status */}
+          {/* Tier + status charts */}
           <div className="space-y-4">
             <div className="bg-card border border-border/30 rounded-xl p-5">
               <h2 className="text-[13px] font-semibold mb-4">Leads por nivel</h2>
@@ -155,7 +191,7 @@ export function SurveysClient({
                           </div>
                         </div>
                         <div className="h-2 bg-[#1A1A2E] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full transition-all"
+                          <div className="h-full rounded-full"
                             style={{ width: `${(stat.count / maxTier) * 100}%`, background: TIER_COLOR[tier] }} />
                         </div>
                       </div>
@@ -180,7 +216,7 @@ export function SurveysClient({
                         <span className="font-semibold text-[11px]">{s.count}</span>
                       </div>
                       <div className="h-2 bg-[#1A1A2E] rounded-full overflow-hidden">
-                        <div className="h-full rounded-full transition-all"
+                        <div className="h-full rounded-full"
                           style={{ width: `${(s.count / maxStatus) * 100}%`, background: STATUS_COLOR[s.status] ?? '#8888AA' }} />
                       </div>
                     </div>
@@ -191,7 +227,7 @@ export function SurveysClient({
           </div>
         </div>
 
-        {/* Recent submissions table */}
+        {/* Submissions table */}
         <div className="bg-card border border-border/30 rounded-xl overflow-hidden">
           <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: '0.5px solid #2A2A45' }}>
             <h2 className="text-[13px] font-semibold">Encuestas recientes</h2>
@@ -199,7 +235,7 @@ export function SurveysClient({
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
               className="bg-[#12121F] border border-[#2A2A45] rounded-md px-2.5 py-1 text-[11.5px] outline-none focus:border-[#7C3AED]">
-              <option value="all">Todos los estados</option>
+              <option value="all">Todos</option>
               <option value="pending">Pendiente</option>
               <option value="validated">Validado</option>
               <option value="rejected">Rechazado</option>
@@ -212,78 +248,139 @@ export function SurveysClient({
               <p className="text-muted text-sm">Sin encuestas</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-[12px]">
-                <thead>
-                  <tr style={{ borderBottom: '0.5px solid #2A2A45' }}>
-                    <Th>Lead</Th>
-                    <Th>Encuestador</Th>
-                    <Th>Plantilla</Th>
-                    <Th>Score</Th>
-                    <Th>Nivel</Th>
-                    <Th>Estado</Th>
-                    <Th>Fecha</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(s => (
-                    <tr key={s.id} style={{ borderBottom: '0.5px solid #1A1A2E' }}
-                      className="hover:bg-[#12121F]">
-                      <td className="px-4 py-2.5">
-                        {s.leadName ? (
-                          <div>
-                            <div className="font-medium">{s.leadName}</div>
-                            {s.leadCompany && <div className="text-[10.5px] text-muted truncate max-w-[160px]">{s.leadCompany}</div>}
-                          </div>
-                        ) : (
-                          <span className="text-muted">—</span>
+            <div className="divide-y divide-[#1A1A2E]">
+              {filtered.map(s => (
+                <div key={s.id} className="px-5 py-3.5 hover:bg-[#12121F] transition-colors">
+                  <div className="flex items-start justify-between gap-4">
+
+                    {/* Lead info */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[12.5px] font-medium">
+                          {s.leadName ?? <span className="text-muted italic">Sin nombre</span>}
+                        </span>
+                        {s.leadCompany && (
+                          <span className="text-[11px] text-muted truncate">— {s.leadCompany}</span>
                         )}
-                      </td>
-                      <td className="px-4 py-2.5 text-muted">{s.surveyorName}</td>
-                      <td className="px-4 py-2.5 text-muted truncate max-w-[180px]">{s.templateName}</td>
-                      <td className="px-4 py-2.5"><ScoreBar score={s.leadScore} /></td>
-                      <td className="px-4 py-2.5">
-                        <Chip color={TIER_COLOR[s.leadTier] ?? '#8888AA'}>
-                          {TIER_LABEL[s.leadTier] ?? s.leadTier}
-                        </Chip>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <Chip color={STATUS_COLOR[s.status] ?? '#8888AA'}>
-                          {STATUS_LABEL[s.status] ?? s.status}
-                        </Chip>
-                      </td>
-                      <td className="px-4 py-2.5 text-muted text-[11px]">{fmtDate(s.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                      <div className="flex items-center gap-3 mt-1 flex-wrap">
+                        <span className="text-[10.5px] text-muted">{s.surveyorName}</span>
+                        <span className="text-[10.5px] text-muted">·</span>
+                        <span className="text-[10.5px] text-muted">{s.templateName}</span>
+                        {s.address && (
+                          <>
+                            <span className="text-[10.5px] text-muted">·</span>
+                            <span className="text-[10.5px] text-muted truncate max-w-[200px]">{s.address}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Score + tier */}
+                    <div className="flex items-center gap-4 shrink-0">
+                      <div className="text-right">
+                        <ScoreBar score={s.leadScore} />
+                        <div className="mt-1">
+                          <Chip color={TIER_COLOR[s.leadTier] ?? '#8888AA'}>
+                            {TIER_LABEL[s.leadTier] ?? s.leadTier}
+                          </Chip>
+                        </div>
+                      </div>
+                      <Chip color={STATUS_COLOR[s.status] ?? '#8888AA'}>
+                        {STATUS_LABEL[s.status] ?? s.status}
+                      </Chip>
+                      <span className="text-[10.5px] text-muted">{fmtDate(s.createdAt)}</span>
+                    </div>
+                  </div>
+
+                  {/* Action buttons — only show for pending, or convert for validated */}
+                  {(s.status === 'pending' || (s.status === 'validated' && !s.alreadyConverted)) && (
+                    <div className="flex items-center gap-2 mt-2.5">
+                      {s.status === 'pending' && (
+                        <>
+                          <button
+                            onClick={() => handleValidate(s.id)}
+                            disabled={busy === s.id}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#10B981] border border-[#10B98130] hover:bg-[#10B98115] disabled:opacity-50 transition-colors">
+                            <Icon name="check" size={11} />
+                            Validar
+                          </button>
+                          <button
+                            onClick={() => handleReject(s.id)}
+                            disabled={busy === s.id}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#EF4444] border border-[#EF444430] hover:bg-[#EF444415] disabled:opacity-50 transition-colors">
+                            <Icon name="x" size={11} />
+                            Rechazar
+                          </button>
+                        </>
+                      )}
+                      {!s.alreadyConverted && (
+                        <button
+                          onClick={() => setConverting(s)}
+                          disabled={busy === s.id}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#7C3AED] border border-[#7C3AED30] hover:bg-[#7C3AED15] disabled:opacity-50 transition-colors">
+                          <Icon name="contacts" size={11} />
+                          Convertir a contacto
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {s.alreadyConverted && (
+                    <div className="mt-2 text-[10.5px] text-[#10B981] flex items-center gap-1">
+                      <Icon name="check" size={10} /> Ya convertido a contacto CRM
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>
-
       </div>
-    </div>
-  )
-}
 
-function Th({ children }: { children: React.ReactNode }) {
-  return (
-    <th className="px-4 py-2.5 text-left text-[10px] uppercase tracking-wider text-muted font-medium">
-      {children}
-    </th>
-  )
-}
+      {/* Conversion confirmation modal */}
+      {converting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-card border border-border/30 rounded-xl p-5 w-[380px] mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-[14px] font-semibold">Convertir a contacto CRM</h2>
+              <button onClick={() => setConverting(null)} className="text-muted hover:text-ink">
+                <Icon name="x" size={16} />
+              </button>
+            </div>
 
-function KpiCard({ label, value, color, icon }: { label: string; value: number; color: string; icon: string }) {
-  return (
-    <div className="bg-card border border-border/30 rounded-xl p-4">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[10.5px] text-muted uppercase tracking-wider">{label}</span>
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: color + '20', color }}>
-          <Icon name={icon} size={13} />
+            <div className="rounded-lg p-3 mb-4" style={{ background: '#7C3AED15', border: '0.5px solid #7C3AED30' }}>
+              <div className="text-[12.5px] font-medium">{converting.leadName ?? 'Sin nombre'}</div>
+              {converting.leadCompany && <div className="text-[11px] text-muted mt-0.5">{converting.leadCompany}</div>}
+              <div className="flex items-center gap-2 mt-2">
+                <Chip color={TIER_COLOR[converting.leadTier] ?? '#8888AA'}>
+                  {TIER_LABEL[converting.leadTier]} · {converting.leadScore}pts
+                </Chip>
+                <span className="text-[11px] text-muted">{converting.surveyorName}</span>
+              </div>
+            </div>
+
+            <p className="text-[12px] text-muted mb-4">
+              Se creará un nuevo contacto CRM con los datos de esta encuesta. La urgencia se asignará según el nivel del lead
+              ({converting.leadTier === 'high' ? 'caliente' : converting.leadTier === 'medium' ? 'tibio' : 'frío'}).
+              Se registrará una actividad con el contexto de la encuesta.
+            </p>
+
+            <div className="flex items-center gap-2">
+              <button onClick={() => setConverting(null)}
+                className="flex-1 py-2 rounded-lg text-[12.5px] text-muted border border-[#2A2A45] hover:text-ink">
+                Cancelar
+              </button>
+              <button
+                onClick={() => handleConvert(converting)}
+                disabled={busy === converting.id}
+                className="flex-1 py-2 rounded-lg text-[12.5px] font-medium text-white disabled:opacity-50"
+                style={{ background: '#7C3AED' }}>
+                {busy === converting.id ? 'Convirtiendo…' : 'Convertir y abrir contacto'}
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="text-[22px] font-semibold leading-none" style={{ color }}>{value}</div>
+      )}
     </div>
   )
 }
