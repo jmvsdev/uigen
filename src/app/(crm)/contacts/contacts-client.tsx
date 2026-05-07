@@ -48,11 +48,12 @@ export function ContactsClient({
   const [urgencyFilter, setUrgencyFilter] = useState('')
 
   const filtered = useMemo(() => {
+    const q = search.toLowerCase()
     return contacts.filter(c => {
       if (typeFilter && c.type !== typeFilter) return false
       if (cityFilter && c.city !== cityFilter) return false
       if (urgencyFilter && c.urgency !== urgencyFilter) return false
-      if (search && !c.institution.toLowerCase().includes(search.toLowerCase())) return false
+      if (q && !c.institution.toLowerCase().includes(q) && !c.phone.includes(q)) return false
       return true
     })
   }, [contacts, typeFilter, cityFilter, urgencyFilter, search])
@@ -80,7 +81,7 @@ export function ContactsClient({
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar institución..."
+            placeholder="Institución o teléfono..."
             className="pl-7 pr-3 py-1.5 bg-card border border-border/50 rounded-lg text-[12px]
               text-ink placeholder:text-muted/60 focus:outline-none focus:border-purple2/50 w-52"
           />

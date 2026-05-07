@@ -152,6 +152,7 @@ async function main() {
       surveyorId: s1.id,
       lat: 19.4335,
       lng: -99.1340,
+      address: 'Av. Insurgentes Sur 1234, Col. del Valle, Monterrey, NL',
       answers: [
         { field: "Nombre del contacto", value: "Ana García" },
         { field: "Teléfono", value: "5512345678" },
@@ -167,6 +168,7 @@ async function main() {
       surveyorId: s1.id,
       lat: 19.4310,
       lng: -99.1310,
+      address: 'Calle Morelos 450, Col. Centro, Monterrey, NL',
       answers: [
         { field: "Nombre del contacto", value: "Roberto Mendoza" },
         { field: "Teléfono", value: "5598765432" },
@@ -180,6 +182,7 @@ async function main() {
       surveyorId: s2.id,
       lat: 19.4290,
       lng: -99.1280,
+      address: 'Blvd. Díaz Ordaz 3000, Piso 2, San Pedro Garza García, NL',
       answers: [
         { field: "Nombre del contacto", value: "Lucía Torres" },
         { field: "Teléfono", value: "5567891234" },
@@ -222,6 +225,7 @@ async function main() {
         surveyorId: sample.surveyorId,
         latitude: sample.lat,
         longitude: sample.lng,
+        address: (sample as { address?: string }).address ?? null,
         leadScore: classification.score,
         leadTier: classification.tier,
         syncedAt: new Date(),
