@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/icon'
 import { Chip } from '@/components/ui/chip'
-import { validateSubmission, rejectSubmission, convertLeadToContact } from './actions'
+import { validateSubmission, rejectSubmission, convertLeadToContact, getSubmissionDetail } from './actions'
+import type { SubmissionDetail } from './actions'
 
 const STATUS_LABEL: Record<string, string> = {
   pending: 'Pendiente', validated: 'Validado', rejected: 'Rechazado',
@@ -86,6 +87,8 @@ export function SurveysClient({
   const [statusFilter, setStatusFilter] = useState('all')
   const [busy, setBusy]                 = useState<string | null>(null)
   const [converting, setConverting]     = useState<Submission | null>(null)
+  const [selectedRow, setSelectedRow]   = useState<Submission | null>(null)
+  const [detail, setDetail]             = useState<SubmissionDetail | null>(null)
 
   const totalLeads = leadsByTier.reduce((s, r) => s + r.count, 0)
   const maxTier    = Math.max(...leadsByTier.map(r => r.count), 1)
@@ -99,12 +102,14 @@ export function SurveysClient({
     setBusy(id)
     await validateSubmission(id)
     setBusy(null)
+    closeDetail()
   }
 
   async function handleReject(id: string) {
     setBusy(id)
     await rejectSubmission(id)
     setBusy(null)
+    closeDetail()
   }
 
   async function handleConvert(sub: Submission) {
@@ -115,6 +120,18 @@ export function SurveysClient({
     if ('contactId' in result) {
       router.push(`/contacts/${result.contactId}`)
     }
+  }
+
+  async function openDetail(s: Submission) {
+    setSelectedRow(s)
+    setDetail(null)
+    const d = await getSubmissionDetail(s.id)
+    setDetail(d)
+  }
+
+  function closeDetail() {
+    setSelectedRow(null)
+    setDetail(null)
   }
 
   return (
@@ -250,7 +267,9 @@ export function SurveysClient({
           ) : (
             <div className="divide-y divide-[#1A1A2E]">
               {filtered.map(s => (
-                <div key={s.id} className="px-5 py-3.5 hover:bg-[#12121F] transition-colors">
+                <div key={s.id}
+                  onClick={() => openDetail(s)}
+                  className="px-5 py-3.5 hover:bg-[#12121F] transition-colors cursor-pointer">
                   <div className="flex items-start justify-between gap-4">
 
                     {/* Lead info */}
@@ -293,38 +312,6 @@ export function SurveysClient({
                     </div>
                   </div>
 
-                  {/* Action buttons — only show for pending, or convert for validated */}
-                  {(s.status === 'pending' || (s.status === 'validated' && !s.alreadyConverted)) && (
-                    <div className="flex items-center gap-2 mt-2.5">
-                      {s.status === 'pending' && (
-                        <>
-                          <button
-                            onClick={() => handleValidate(s.id)}
-                            disabled={busy === s.id}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#10B981] border border-[#10B98130] hover:bg-[#10B98115] disabled:opacity-50 transition-colors">
-                            <Icon name="check" size={11} />
-                            Validar
-                          </button>
-                          <button
-                            onClick={() => handleReject(s.id)}
-                            disabled={busy === s.id}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#EF4444] border border-[#EF444430] hover:bg-[#EF444415] disabled:opacity-50 transition-colors">
-                            <Icon name="x" size={11} />
-                            Rechazar
-                          </button>
-                        </>
-                      )}
-                      {!s.alreadyConverted && (
-                        <button
-                          onClick={() => setConverting(s)}
-                          disabled={busy === s.id}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#7C3AED] border border-[#7C3AED30] hover:bg-[#7C3AED15] disabled:opacity-50 transition-colors">
-                          <Icon name="contacts" size={11} />
-                          Convertir a contacto
-                        </button>
-                      )}
-                    </div>
-                  )}
                   {s.alreadyConverted && (
                     <div className="mt-2 text-[10.5px] text-[#10B981] flex items-center gap-1">
                       <Icon name="check" size={10} /> Ya convertido a contacto CRM
@@ -336,6 +323,152 @@ export function SurveysClient({
           )}
         </div>
       </div>
+
+      {/* Detail modal */}
+      {selectedRow && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+          onClick={closeDetail}>
+          <div
+            className="bg-card border border-border/30 rounded-xl w-[560px] max-h-[85vh] max-w-full mx-4 flex flex-col overflow-hidden"
+            onClick={e => e.stopPropagation()}>
+
+            {/* Header */}
+            <div className="px-5 py-4 flex items-start justify-between shrink-0"
+              style={{ borderBottom: '0.5px solid #2A2A45' }}>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[14px] font-semibold">
+                    {selectedRow.leadName ?? <span className="text-muted italic">Sin nombre</span>}
+                  </span>
+                  {selectedRow.leadCompany && (
+                    <span className="text-[12px] text-muted truncate">— {selectedRow.leadCompany}</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                  <ScoreBar score={selectedRow.leadScore} />
+                  <Chip color={TIER_COLOR[selectedRow.leadTier] ?? '#8888AA'}>
+                    {TIER_LABEL[selectedRow.leadTier] ?? selectedRow.leadTier}
+                  </Chip>
+                  <Chip color={STATUS_COLOR[selectedRow.status] ?? '#8888AA'}>
+                    {STATUS_LABEL[selectedRow.status] ?? selectedRow.status}
+                  </Chip>
+                </div>
+                <div className="text-[10.5px] text-muted mt-1.5">
+                  {selectedRow.surveyorName} · {selectedRow.templateName} · {fmtDate(selectedRow.createdAt)}
+                </div>
+              </div>
+              <button onClick={closeDetail} className="text-muted hover:text-ink ml-4 shrink-0"
+                aria-label="Cerrar">
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+
+            {/* Scrollable body */}
+            <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+
+              {/* Location + contact data */}
+              {(selectedRow.address || detail?.latitude || detail?.lead?.phone || detail?.lead?.email) && (
+                <div>
+                  <h3 className="text-[11px] text-muted uppercase tracking-wider mb-2">Ubicación</h3>
+                  {selectedRow.address && (
+                    <p className="text-[12.5px] mb-1">{selectedRow.address}</p>
+                  )}
+                  {detail?.latitude && detail.longitude && (
+                    <a
+                      href={`https://maps.google.com/?q=${detail.latitude},${detail.longitude}`}
+                      target="_blank" rel="noreferrer"
+                      className="text-[11px] text-[#7C3AED] hover:underline inline-block mb-1">
+                      Ver en mapa
+                    </a>
+                  )}
+                  {detail?.lead?.phone && (
+                    <p className="text-[11px] text-muted">Tel: {detail.lead.phone}</p>
+                  )}
+                  {detail?.lead?.email && (
+                    <p className="text-[11px] text-muted">Email: {detail.lead.email}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Answers */}
+              {detail === null ? (
+                <div className="flex items-center justify-center py-8">
+                  <span className="text-[11.5px] text-muted">Cargando respuestas…</span>
+                </div>
+              ) : detail.answers.length === 0 ? (
+                <p className="text-[12px] text-muted py-2">Sin respuestas registradas</p>
+              ) : (
+                <div>
+                  <h3 className="text-[11px] text-muted uppercase tracking-wider mb-3">Respuestas</h3>
+                  <div className="space-y-3">
+                    {detail.answers.map((a, i) => (
+                      <div key={i}>
+                        <div className="text-[10.5px] text-muted mb-0.5">{a.label}</div>
+                        <div className="text-[12.5px]">{a.value || '—'}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Photos */}
+              {detail && detail.photos.length > 0 && (
+                <div>
+                  <h3 className="text-[11px] text-muted uppercase tracking-wider mb-3">
+                    Fotos ({detail.photos.length})
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    {detail.photos.map(p => (
+                      <a key={p.id} href={p.url} target="_blank" rel="noreferrer">
+                        <img
+                          src={p.url}
+                          alt={p.originalName}
+                          className="w-full aspect-square object-cover rounded-lg border border-border/30 hover:opacity-80 transition-opacity"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Actions footer */}
+            {(selectedRow.status === 'pending' || (selectedRow.status === 'validated' && !selectedRow.alreadyConverted)) && (
+              <div className="px-5 py-3.5 flex items-center gap-2 shrink-0"
+                style={{ borderTop: '0.5px solid #2A2A45' }}>
+                {selectedRow.status === 'pending' && (
+                  <>
+                    <button
+                      onClick={() => handleValidate(selectedRow.id)}
+                      disabled={busy === selectedRow.id}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-md text-[11.5px] font-medium text-[#10B981] border border-[#10B98130] hover:bg-[#10B98115] disabled:opacity-50 transition-colors">
+                      <Icon name="check" size={12} />
+                      Validar
+                    </button>
+                    <button
+                      onClick={() => handleReject(selectedRow.id)}
+                      disabled={busy === selectedRow.id}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-md text-[11.5px] font-medium text-[#EF4444] border border-[#EF444430] hover:bg-[#EF444415] disabled:opacity-50 transition-colors">
+                      <Icon name="x" size={12} />
+                      Rechazar
+                    </button>
+                  </>
+                )}
+                {!selectedRow.alreadyConverted && (
+                  <button
+                    onClick={() => { closeDetail(); setConverting(selectedRow) }}
+                    disabled={busy === selectedRow.id}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-md text-[11.5px] font-medium text-[#7C3AED] border border-[#7C3AED30] hover:bg-[#7C3AED15] disabled:opacity-50 transition-colors">
+                    <Icon name="contacts" size={12} />
+                    Convertir a contacto
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Conversion confirmation modal */}
       {converting && (
