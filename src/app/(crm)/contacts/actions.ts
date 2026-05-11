@@ -137,3 +137,17 @@ export async function completeFollowUp(contactId: string) {
   revalidatePath('/dashboard')
   return { success: true }
 }
+
+export async function bulkUpdateUrgency(ids: string[], urgency: string) {
+  const session = await getSession()
+  if (!session) return { error: 'No autorizado' }
+  if (!ids.length) return { error: 'Sin contactos seleccionados' }
+
+  await prisma.contact.updateMany({
+    where: { id: { in: ids } },
+    data:  { urgency },
+  })
+
+  revalidatePath('/contacts')
+  return { success: true }
+}
