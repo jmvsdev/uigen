@@ -25,7 +25,11 @@ export async function login(
     return { error: 'Correo o contraseña incorrectos' }
   }
 
-  await createSession(user.id, user.email)
+  if (!user.isActive) {
+    return { error: 'Tu cuenta está desactivada. Contacta al administrador.' }
+  }
+
+  await createSession(user.id, user.email, user.role)
   redirect('/dashboard')
 }
 

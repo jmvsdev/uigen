@@ -1,15 +1,17 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { PipelineClient } from './pipeline-client'
 
 const STAGES = ['prospect', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as const
 
 export default async function PipelinePage() {
+  const { db } = await getScopedPrisma()
+
   const [deals, contacts] = await Promise.all([
-    prisma.deal.findMany({
+    db.deal.findMany({
       include: { contact: { select: { institution: true, city: true } } },
       orderBy: { amount: 'desc' },
     }),
-    prisma.contact.findMany({
+    db.contact.findMany({
       select: { id: true, institution: true, city: true },
       orderBy: { institution: 'asc' },
     }),

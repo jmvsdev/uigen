@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/auth'
 
 export async function createContact(formData: FormData) {
   const institution = String(formData.get('institution') ?? '').trim()
@@ -12,15 +13,18 @@ export async function createContact(formData: FormData) {
     return { error: 'Institución, tipo y ciudad son requeridos' }
   }
 
+  const session = await getSession()
+
   await prisma.contact.create({
     data: {
       institution,
       type,
       city,
-      phone: String(formData.get('phone') ?? ''),
-      email: String(formData.get('email') ?? ''),
-      address: String(formData.get('address') ?? ''),
-      urgency: String(formData.get('urgency') ?? 'sin calificar'),
+      phone:    String(formData.get('phone') ?? ''),
+      email:    String(formData.get('email') ?? ''),
+      address:  String(formData.get('address') ?? ''),
+      urgency:  String(formData.get('urgency') ?? 'sin calificar'),
+      sellerId: session?.userId ?? null,
     },
   })
 
@@ -29,19 +33,26 @@ export async function createContact(formData: FormData) {
 }
 
 export async function updateContact(id: string, formData: FormData) {
+  const session = await getSession()
+  const sellerIdRaw = formData.get('sellerId')
+
   await prisma.contact.update({
     where: { id },
     data: {
-      institution: String(formData.get('institution') ?? '').trim(),
-      type: String(formData.get('type') ?? '').trim(),
-      city: String(formData.get('city') ?? '').trim(),
-      phone: String(formData.get('phone') ?? ''),
-      email: String(formData.get('email') ?? ''),
-      address: String(formData.get('address') ?? ''),
-      contactName: String(formData.get('contactName') ?? ''),
+      institution:  String(formData.get('institution') ?? '').trim(),
+      type:         String(formData.get('type') ?? '').trim(),
+      city:         String(formData.get('city') ?? '').trim(),
+      phone:        String(formData.get('phone') ?? ''),
+      email:        String(formData.get('email') ?? ''),
+      address:      String(formData.get('address') ?? ''),
+      contactName:  String(formData.get('contactName') ?? ''),
       contactTitle: String(formData.get('contactTitle') ?? ''),
-      urgency: String(formData.get('urgency') ?? 'sin calificar'),
-      lastContact: new Date(),
+      urgency:      String(formData.get('urgency') ?? 'sin calificar'),
+      lastContact:  new Date(),
+      // Only admin can change the assigned seller
+      ...(session?.role === 'admin' && sellerIdRaw !== null
+        ? { sellerId: String(sellerIdRaw) || null }
+        : {}),
     },
   })
 
@@ -51,14 +62,52 @@ export async function updateContact(id: string, formData: FormData) {
 }
 
 export async function createActivity(contactId: string, formData: FormData) {
-  const type  = String(formData.get('type') ?? 'note')
-  const notes = String(formData.get('notes') ?? '').trim()
+  const session = await getSession()
+  const type    = String(formData.get('type') ?? 'note')
+  const notes   = String(formData.get('notes') ?? '').trim()
   const dateVal = String(formData.get('date') ?? '')
-  const date  = dateVal ? new Date(dateVal) : new Date()
+  const date    = dateVal ? new Date(dateVal) : new Date()
 
-  await prisma.activity.create({ data: { contactId, type, notes, date } })
+  await prisma.activity.create({
+    data: { contactId, type, notes, date, sellerId: session?.userId ?? null },
+  })
   await prisma.contact.update({ where: { id: contactId }, data: { lastContact: date } })
 
   revalidatePath(`/contacts/${contactId}`)
+  revalidatePath('/dashboard')
+}
+
+export async function updateActivity(id: string, formData: FormData) {
+  const type    = String(formData.get('type') ?? 'note')
+  const notes   = String(formData.get('notes') ?? '').trim()
+  const dateVal = String(formData.get('date') ?? '')
+  const date    = dateVal ? new Date(dateVal) : new Date()
+
+  const activity = await prisma.activity.update({
+    where: { id },
+    data: { type, notes, date },
+    select: { contactId: true },
+  })
+
+  revalidatePath(`/contacts/${activity.contactId}`)
+  revalidatePath('/dashboard')
+}
+
+export async function setFollowUp(id: string, date: string | null) {
+  await prisma.contact.update({
+    where: { id },
+    data: { nextFollowUp: date ? new Date(date) : null },
+  })
+  revalidatePath(`/contacts/${id}`)
+  revalidatePath('/dashboard')
+}
+
+export async function deleteActivity(id: string) {
+  const activity = await prisma.activity.delete({
+    where: { id },
+    select: { contactId: true },
+  })
+
+  revalidatePath(`/contacts/${activity.contactId}`)
   revalidatePath('/dashboard')
 }

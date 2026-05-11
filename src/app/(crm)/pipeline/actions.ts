@@ -1,5 +1,6 @@
 'use server'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export async function createDeal(data: {
@@ -11,15 +12,17 @@ export async function createDeal(data: {
   notes: string
   closingDate: string | null
 }) {
+  const session = await getSession()
   await prisma.deal.create({
     data: {
-      contactId: data.contactId,
-      stage: data.stage,
-      amount: data.amount,
+      contactId:   data.contactId,
+      stage:       data.stage,
+      amount:      data.amount,
       probability: data.probability,
-      equipment: JSON.stringify(data.equipment),
-      notes: data.notes,
+      equipment:   JSON.stringify(data.equipment),
+      notes:       data.notes,
       closingDate: data.closingDate ? new Date(data.closingDate) : null,
+      sellerId:    session?.userId ?? null,
     },
   })
   revalidatePath('/pipeline')
@@ -37,11 +40,11 @@ export async function updateDeal(id: string, data: {
   await prisma.deal.update({
     where: { id },
     data: {
-      stage: data.stage,
-      amount: data.amount,
+      stage:       data.stage,
+      amount:      data.amount,
       probability: data.probability,
-      equipment: JSON.stringify(data.equipment),
-      notes: data.notes,
+      equipment:   JSON.stringify(data.equipment),
+      notes:       data.notes,
       closingDate: data.closingDate ? new Date(data.closingDate) : null,
     },
   })

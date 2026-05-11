@@ -54,10 +54,11 @@ function fmtDate(iso: string) {
 type StageCount = { stage: string; count: number; value: number }
 type Contract   = { id: string; numero: string; estado: string; fechaVence: string; monto: number; moneda: string; clienteNombre: string }
 type Activity   = { id: string; type: string; date: string; notes: string; institution: string; contactId: string }
+type FollowUp   = { id: string; institution: string; city: string; urgency: string; nextFollowUp: string }
 
 export function DashboardClient({
   contactCount, hotContacts, pipelineValue, weightedValue,
-  activeDeals, stageCounts, contracts, activities,
+  activeDeals, stageCounts, contracts, activities, followUps,
 }: {
   contactCount:  number
   hotContacts:   number
@@ -67,6 +68,7 @@ export function DashboardClient({
   stageCounts:   StageCount[]
   contracts:     Contract[]
   activities:    Activity[]
+  followUps:     FollowUp[]
 }) {
   const maxValue = Math.max(...stageCounts.map(s => s.value), 1)
 
@@ -144,6 +146,36 @@ export function DashboardClient({
             )}
           </div>
         </div>
+
+        {/* Seguimientos pendientes */}
+        {followUps.length > 0 && (
+          <div className="bg-card border border-border/30 rounded-xl p-5">
+            <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2">
+              <Icon name="calendar" size={14} className="text-[#7C3AED]" />
+              Seguimientos pendientes · {followUps.length}
+            </h2>
+            <div className="space-y-1">
+              {followUps.map(f => {
+                const days = Math.ceil((new Date(f.nextFollowUp).getTime() - Date.now()) / 86400000)
+                const color = days < 0 ? '#EF4444' : days === 0 ? '#F59E0B' : '#10B981'
+                const label = days < 0  ? `Vencido hace ${Math.abs(days)}d`
+                            : days === 0 ? 'Hoy'
+                            : `En ${days}d`
+                return (
+                  <Link key={f.id} href={`/contacts/${f.id}`}
+                    className="flex items-center gap-3 rounded-lg hover:bg-[#12121F] -mx-2 px-2 py-2 transition-colors">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[12px] font-medium truncate">{f.institution}</div>
+                      <div className="text-[10.5px] text-muted">{f.city}</div>
+                    </div>
+                    <span className="text-[11px] font-medium shrink-0" style={{ color }}>{label}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Contratos por vencer */}
         {contracts.length > 0 && (

@@ -1,13 +1,15 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { ProjectsClient } from './projects-client'
 
 export default async function ProjectsPage() {
+  const { db } = await getScopedPrisma()
+
   const [projects, users] = await Promise.all([
-    prisma.project.findMany({
+    db.project.findMany({
       include: { user: { select: { id: true, name: true, email: true } } },
       orderBy: { updatedAt: 'desc' },
     }),
-    prisma.user.findMany({
+    db.user.findMany({
       select: { id: true, name: true, email: true },
       orderBy: { name: 'asc' },
     }),

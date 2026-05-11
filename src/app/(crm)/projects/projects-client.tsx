@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Icon } from '@/components/ui/icon'
 import { createProject, deleteProject } from './actions'
 
@@ -80,28 +81,32 @@ export function ProjectsClient({ projects, users }: { projects: Project[]; users
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {projects.map(p => (
-              <div key={p.id} className="bg-card border border-border/30 rounded-xl p-4 relative group hover:border-[#3a3a5a] transition-colors">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#7C3AED20' }}>
-                    <Icon name="projects" size={15} className="text-[#7C3AED]" />
+              <div key={p.id} className="relative group">
+                <Link href={`/projects/${p.id}`}
+                  className="block bg-card border border-border/30 rounded-xl p-4 hover:border-[#3a3a5a] transition-colors">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#7C3AED20' }}>
+                      <Icon name="projects" size={15} className="text-[#7C3AED]" />
+                    </div>
+                    <div className="w-5 h-5" /> {/* spacer so button doesn't overlap */}
                   </div>
-                  <button
-                    onClick={() => handleDelete(p.id)}
-                    disabled={deleting === p.id}
-                    className="opacity-0 group-hover:opacity-100 p-1 rounded text-muted hover:text-[#EF4444] transition-all">
-                    <Icon name="x" size={13} />
-                  </button>
-                </div>
-                <div className="mt-2.5">
-                  <div className="text-[13px] font-semibold leading-snug">{p.name}</div>
-                  {p.userName && (
-                    <div className="text-[11px] text-muted mt-0.5">{p.userName}</div>
-                  )}
-                </div>
-                <div className="mt-3 pt-2.5 flex items-center justify-between text-[10.5px] text-muted" style={{ borderTop: '0.5px solid #2A2A45' }}>
-                  <span>{p.messageCount} mensaje{p.messageCount !== 1 ? 's' : ''}</span>
-                  <span>{fmtDate(p.updatedAt)}</span>
-                </div>
+                  <div className="mt-2.5">
+                    <div className="text-[13px] font-semibold leading-snug">{p.name}</div>
+                    {p.userName && (
+                      <div className="text-[11px] text-muted mt-0.5">{p.userName}</div>
+                    )}
+                  </div>
+                  <div className="mt-3 pt-2.5 flex items-center justify-between text-[10.5px] text-muted" style={{ borderTop: '0.5px solid #2A2A45' }}>
+                    <span>{p.messageCount} nota{p.messageCount !== 1 ? 's' : ''}</span>
+                    <span>{fmtDate(p.updatedAt)}</span>
+                  </div>
+                </Link>
+                <button
+                  onClick={() => handleDelete(p.id)}
+                  disabled={deleting === p.id}
+                  className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 p-1 rounded text-muted hover:text-[#EF4444] transition-all z-10">
+                  <Icon name="x" size={13} />
+                </button>
               </div>
             ))}
           </div>

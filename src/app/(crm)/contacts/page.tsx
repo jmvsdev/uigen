@@ -1,8 +1,10 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { ContactsPageWrapper } from './contacts-page-wrapper'
 
 export default async function ContactsPage() {
-  const contacts = await prisma.contact.findMany({
+  const { db } = await getScopedPrisma()
+
+  const contacts = await db.contact.findMany({
     orderBy: { institution: 'asc' },
     select: {
       id: true,

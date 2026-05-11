@@ -82,12 +82,22 @@ export function ContactsClient({
           <h1 className="text-[16px] font-semibold">Contactos</h1>
           <p className="text-[11px] text-muted mt-0.5">{filtered.length} de {contacts.length} instituciones</p>
         </div>
-        <button onClick={onAdd}
-          className="flex items-center gap-1.5 bg-purple2 hover:bg-[#8B4DF2] text-white
-            rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-colors">
-          <Icon name="plus" size={14} />
-          Agregar
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href={`/api/export/contacts?type=${encodeURIComponent(typeFilter)}&city=${encodeURIComponent(cityFilter)}&urgency=${encodeURIComponent(urgencyFilter)}&search=${encodeURIComponent(search)}`}
+            download="contactos.csv"
+            className="flex items-center gap-1.5 border border-border/50 hover:border-border
+              text-muted hover:text-ink rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors">
+            <Icon name="download" size={14} />
+            Exportar
+          </a>
+          <button onClick={onAdd}
+            className="flex items-center gap-1.5 bg-purple2 hover:bg-[#8B4DF2] text-white
+              rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-colors">
+            <Icon name="plus" size={14} />
+            Agregar
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

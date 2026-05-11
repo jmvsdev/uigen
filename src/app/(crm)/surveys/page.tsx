@@ -1,22 +1,24 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { SurveysClient } from './surveys-client'
 
 export default async function SurveysPage() {
+  const { db } = await getScopedPrisma()
+
   const [templates, submissionsByStatus, leadsByTier, recentSubmissions, convertedCount] = await Promise.all([
-    prisma.surveyTemplate.findMany({
+    db.surveyTemplate.findMany({
       include: { _count: { select: { submissions: true } } },
       orderBy: { createdAt: 'desc' },
     }),
-    prisma.surveySubmission.groupBy({
+    db.surveySubmission.groupBy({
       by: ['status'],
       _count: { status: true },
     }),
-    prisma.lead.groupBy({
+    db.lead.groupBy({
       by: ['tier'],
       _count: { tier: true },
       _avg: { score: true },
     }),
-    prisma.surveySubmission.findMany({
+    db.surveySubmission.findMany({
       include: {
         surveyor: { select: { name: true, email: true } },
         template: { select: { name: true } },
@@ -25,20 +27,16 @@ export default async function SurveysPage() {
       orderBy: { createdAt: 'desc' },
       take: 20,
     }),
-    // Count contacts already converted from surveys (to mark those submissions)
-    prisma.contact.count({ where: { source: 'Encuesta de campo' } }),
+    db.contact.count({ where: { source: 'Encuesta de campo' } }),
   ])
 
-  // Fetch contact IDs sourced from surveys to identify already-converted submissions
   const convertedContacts = convertedCount > 0
-    ? await prisma.contact.findMany({
+    ? await db.contact.findMany({
         where: { source: 'Encuesta de campo' },
         select: { id: true, activities: { select: { notes: true }, take: 1 } },
       })
     : []
 
-  // A submission is "already converted" if a survey-sourced contact's first activity
-  // references this submission's lead name (heuristic — good enough for current scale)
   const convertedLeadNames = new Set(
     convertedContacts.flatMap(c => c.activities.map(a => a.notes))
   )

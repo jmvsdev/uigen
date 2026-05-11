@@ -1,7 +1,8 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { ReportsClient } from './reports-client'
 
 export default async function ReportsPage() {
+  const { db: prisma } = await getScopedPrisma()
   const now    = new Date()
   const in90   = new Date(now.getTime() + 90 * 86400000)
   const ago30  = new Date(now.getTime() - 30 * 86400000)

@@ -6,8 +6,8 @@ import { Modal } from '@/components/ui/modal'
 import { Chip, URGENCY_COLORS } from '@/components/ui/chip'
 import { Icon } from '@/components/ui/icon'
 import Link from 'next/link'
-import { updateContact, createActivity } from '../actions'
-import { createDeal } from '@/app/(crm)/pipeline/actions'
+import { updateContact, createActivity, updateActivity, deleteActivity, setFollowUp } from '../actions'
+import { createDeal, updateDeal, deleteDeal } from '@/app/(crm)/pipeline/actions'
 
 type Deal = {
   id: string
@@ -41,12 +41,17 @@ type Contact = {
   contactTitle: string
   urgency: string
   nivelAtencion: string
+  nextFollowUp: string | null
+  sellerId: string | null
+  sellerName: string | null
   lastContact: Date | null
   firstContact: Date | null
   deals: Deal[]
   activities: { id: string; type: string; date: Date; notes: string }[]
   contracts: Contract[]
 }
+
+type UserOption = { id: string; name: string | null; email: string }
 
 const TYPES  = ['Hospital privado', 'Clínica', 'Consultorio']
 const CITIES = [
@@ -108,14 +113,25 @@ const today = new Date().toISOString().split('T')[0]
 const inputClass = `w-full bg-card border border-border/50 rounded-lg px-3 py-2 text-[12.5px]
   text-ink focus:outline-none focus:border-purple2/50`
 
-export function ContactDetailClient({ contact: initial }: { contact: Contact }) {
+export function ContactDetailClient({
+  contact: initial,
+  users,
+}: {
+  contact: Contact
+  users?: UserOption[]
+}) {
   const [contact, setContact] = useState(initial)
-  const [editOpen, setEditOpen]   = useState(false)
-  const [actOpen, setActOpen]     = useState(false)
-  const [dealOpen, setDealOpen]   = useState(false)
-  const [saving, setSaving]       = useState(false)
-  const [dealEquip, setDealEquip] = useState<string[]>([])
-  const [dealStage, setDealStage] = useState('prospect')
+  const [editOpen, setEditOpen]       = useState(false)
+  const [actOpen, setActOpen]         = useState(false)
+  const [dealOpen, setDealOpen]       = useState(false)
+  const [editingDeal, setEditingDeal]         = useState<Deal | null>(null)
+  const [editingActivity, setEditingActivity] = useState<{ id: string; type: string; date: Date; notes: string } | null>(null)
+  const [editFollowUp, setEditFollowUp]       = useState(false)
+  const [saving, setSaving]           = useState(false)
+  const [dealEquip, setDealEquip]     = useState<string[]>([])
+  const [dealStage, setDealStage]     = useState('prospect')
+  const [editEquip, setEditEquip]     = useState<string[]>([])
+  const [editStage, setEditStage]     = useState('prospect')
   const router = useRouter()
 
   const PROB_BY_STAGE: Record<string, number> = {
@@ -157,6 +173,85 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
     setDealOpen(false)
     setDealEquip([])
     setDealStage('prospect')
+    router.refresh()
+  }
+
+  function openEditDeal(d: Deal) {
+    let equip: string[] = []
+    try { equip = JSON.parse(d.equipment) } catch { /* */ }
+    setEditingDeal(d)
+    setEditStage(d.stage)
+    setEditEquip(equip)
+  }
+
+  function closeEditDeal() {
+    setEditingDeal(null)
+    setEditEquip([])
+    setEditStage('prospect')
+  }
+
+  async function handleDealEdit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!editingDeal) return
+    const fd = new FormData(e.currentTarget)
+    setSaving(true)
+    await updateDeal(editingDeal.id, {
+      stage:       editStage,
+      amount:      Number(fd.get('amount')),
+      probability: PROB_BY_STAGE[editStage] ?? 10,
+      equipment:   editEquip,
+      notes:       String(fd.get('notes') ?? ''),
+      closingDate: String(fd.get('closingDate') ?? '') || null,
+    })
+    setSaving(false)
+    closeEditDeal()
+    router.refresh()
+  }
+
+  async function handleDealDelete() {
+    if (!editingDeal) return
+    if (!confirm('¿Eliminar este negocio?')) return
+    setSaving(true)
+    await deleteDeal(editingDeal.id)
+    setSaving(false)
+    closeEditDeal()
+    router.refresh()
+  }
+
+  async function handleActivityEdit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!editingActivity) return
+    setSaving(true)
+    await updateActivity(editingActivity.id, new FormData(e.currentTarget))
+    setSaving(false)
+    setEditingActivity(null)
+    router.refresh()
+  }
+
+  async function handleActivityDelete() {
+    if (!editingActivity) return
+    if (!confirm('¿Eliminar esta actividad?')) return
+    setSaving(true)
+    await deleteActivity(editingActivity.id)
+    setSaving(false)
+    setEditingActivity(null)
+    router.refresh()
+  }
+
+  async function handleFollowUp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const date = String(new FormData(e.currentTarget).get('date') ?? '')
+    setSaving(true)
+    await setFollowUp(contact.id, date || null)
+    setSaving(false)
+    setEditFollowUp(false)
+    router.refresh()
+  }
+
+  async function clearFollowUp() {
+    setSaving(true)
+    await setFollowUp(contact.id, null)
+    setSaving(false)
     router.refresh()
   }
 
@@ -236,6 +331,61 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
               <div className="text-[10px] text-muted uppercase tracking-wider">Último contacto</div>
               <div className="text-[12px] font-medium mt-0.5">{fmtDate(contact.lastContact)}</div>
             </div>
+            <div>
+              <div className="text-[10px] text-muted uppercase tracking-wider">Responsable</div>
+              <div className="text-[12px] font-medium mt-0.5">{contact.sellerName ?? 'Sin asignar'}</div>
+            </div>
+          </div>
+
+          {/* Follow-up */}
+          <div className="pt-2 border-t border-border/20">
+            <div className="text-[10px] text-muted uppercase tracking-wider mb-1.5">Próximo seguimiento</div>
+            {editFollowUp ? (
+              <form onSubmit={handleFollowUp} className="flex items-center gap-2">
+                <input name="date" type="date"
+                  defaultValue={contact.nextFollowUp ?? ''}
+                  className="flex-1 bg-card border border-border/50 rounded-md px-2 py-1 text-[12px] text-ink focus:outline-none focus:border-purple2/50" />
+                <button type="submit" disabled={saving}
+                  className="text-[11.5px] px-2.5 py-1 bg-purple2 text-white rounded-md disabled:opacity-60">
+                  {saving ? '…' : 'Guardar'}
+                </button>
+                <button type="button" onClick={() => setEditFollowUp(false)}
+                  className="text-[11.5px] text-muted hover:text-ink">
+                  Cancelar
+                </button>
+              </form>
+            ) : (
+              <div className="flex items-center justify-between">
+                {contact.nextFollowUp ? (() => {
+                  const days = Math.ceil((new Date(contact.nextFollowUp).getTime() - Date.now()) / 86400000)
+                  const color = days < 0 ? '#EF4444' : days === 0 ? '#F59E0B' : days <= 3 ? '#F59E0B' : '#10B981'
+                  const label = days < 0  ? `Vencido hace ${Math.abs(days)}d`
+                              : days === 0 ? 'Hoy'
+                              : days <= 7  ? `En ${days}d · ${fmtDate(contact.nextFollowUp)}`
+                              : fmtDate(contact.nextFollowUp)
+                  return (
+                    <div className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: color }} />
+                      <span className="text-[12px] font-medium" style={{ color }}>{label}</span>
+                    </div>
+                  )
+                })() : (
+                  <span className="text-[12px] text-muted">Sin programar</span>
+                )}
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setEditFollowUp(true)}
+                    className="text-[11px] text-muted hover:text-ink border border-border/40 rounded px-1.5 py-0.5 transition-colors">
+                    {contact.nextFollowUp ? 'Editar' : 'Programar'}
+                  </button>
+                  {contact.nextFollowUp && (
+                    <button onClick={clearFollowUp} disabled={saving}
+                      className="text-[11px] text-muted hover:text-[#EF4444] transition-colors">
+                      <Icon name="x" size={11} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -262,7 +412,13 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
                 <div key={d.id} className="bg-card border border-border/20 rounded-lg p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <Chip color={STAGE_COLOR[d.stage] ?? '#8888AA'}>{STAGE_LABEL[d.stage] ?? d.stage}</Chip>
-                    <span className="text-[13px] font-semibold">{fmtMXN(d.amount)}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] font-semibold">{fmtMXN(d.amount)}</span>
+                      <button onClick={() => openEditDeal(d)}
+                        className="text-[11px] text-muted hover:text-ink border border-border/40 rounded px-1.5 py-0.5 transition-colors">
+                        Editar
+                      </button>
+                    </div>
                   </div>
                   <ProbBar value={d.probability} />
                   {equip.length > 0 && (
@@ -349,7 +505,13 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
                   <div className="text-[12px] font-medium">{ACTIVITY_LABEL[a.type] ?? a.type}</div>
                   {a.notes && <div className="text-[11.5px] text-muted mt-0.5 leading-snug">{a.notes}</div>}
                 </div>
-                <div className="text-[10.5px] text-muted shrink-0">{fmtDate(a.date)}</div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[10.5px] text-muted">{fmtDate(a.date)}</span>
+                  <button onClick={() => setEditingActivity(a)}
+                    className="text-[11px] text-muted hover:text-ink border border-border/40 rounded px-1.5 py-0.5 transition-colors">
+                    Editar
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -415,6 +577,74 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
         </form>
       </Modal>
 
+      {/* Edit deal modal */}
+      <Modal open={!!editingDeal} onClose={closeEditDeal} title="Editar negocio">
+        {editingDeal && (
+          <form onSubmit={handleDealEdit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] text-muted block mb-1">Etapa *</label>
+                <select value={editStage} onChange={e => setEditStage(e.target.value)} className={inputClass}>
+                  {Object.entries(STAGE_LABEL).map(([v, l]) => (
+                    <option key={v} value={v}>{l}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] text-muted block mb-1">Monto (MXN) *</label>
+                <input name="amount" type="number" required min={0} step={1000}
+                  defaultValue={editingDeal.amount} className={inputClass} />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-[11.5px] text-muted">
+              <span>Probabilidad:</span>
+              <span className="font-semibold" style={{ color: PROB_BY_STAGE[editStage] >= 75 ? '#10B981' : PROB_BY_STAGE[editStage] >= 50 ? '#F59E0B' : '#8888AA' }}>
+                {PROB_BY_STAGE[editStage]}%
+              </span>
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Fecha de cierre</label>
+              <input name="closingDate" type="date" className={inputClass}
+                defaultValue={editingDeal.closingDate?.split('T')[0] ?? ''} />
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Equipos</label>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(EQUIPMENT_OPTIONS).map(([k, label]) => (
+                  <button key={k} type="button"
+                    onClick={() => setEditEquip(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k])}
+                    className="px-2 py-1 rounded text-[11px] border transition-colors"
+                    style={editEquip.includes(k)
+                      ? { background: '#7C3AED30', borderColor: '#7C3AED', color: '#A78BFA' }
+                      : { background: 'transparent', borderColor: '#2A2A45', color: '#8888AA' }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Notas</label>
+              <textarea name="notes" rows={2} className={inputClass + ' resize-none'}
+                defaultValue={editingDeal.notes} placeholder="Contexto del negocio..." />
+            </div>
+            <div className="flex items-center justify-between pt-2">
+              <button type="button" onClick={handleDealDelete} disabled={saving}
+                className="text-[12px] text-[#EF4444] hover:text-[#FF6666] disabled:opacity-60">
+                Eliminar negocio
+              </button>
+              <div className="flex gap-2">
+                <button type="button" onClick={closeEditDeal}
+                  className="px-4 py-2 text-[12.5px] text-muted hover:text-ink">Cancelar</button>
+                <button type="submit" disabled={saving}
+                  className="px-4 py-2 bg-purple2 hover:bg-[#8B4DF2] text-white rounded-lg text-[12.5px] font-semibold disabled:opacity-60">
+                  {saving ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Modal>
+
       {/* Activity modal */}
       <Modal open={actOpen} onClose={() => setActOpen(false)} title="Registrar actividad">
         <form onSubmit={handleActivity} className="space-y-4">
@@ -447,6 +677,51 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Edit activity modal */}
+      <Modal open={!!editingActivity} onClose={() => setEditingActivity(null)} title="Editar actividad">
+        {editingActivity && (
+          <form onSubmit={handleActivityEdit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] text-muted block mb-1">Tipo *</label>
+                <select name="type" required defaultValue={editingActivity.type} className={inputClass}>
+                  <option value="call">Llamada</option>
+                  <option value="email">Email</option>
+                  <option value="visit">Visita</option>
+                  <option value="meeting">Reunión</option>
+                  <option value="note">Nota</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] text-muted block mb-1">Fecha *</label>
+                <input name="date" type="date" required
+                  defaultValue={new Date(editingActivity.date).toISOString().split('T')[0]}
+                  className={inputClass} />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Notas</label>
+              <textarea name="notes" rows={3} className={inputClass + ' resize-none'}
+                defaultValue={editingActivity.notes} placeholder="Describe la actividad..." />
+            </div>
+            <div className="flex items-center justify-between pt-2">
+              <button type="button" onClick={handleActivityDelete} disabled={saving}
+                className="text-[12px] text-[#EF4444] hover:text-[#FF6666] disabled:opacity-60">
+                Eliminar actividad
+              </button>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setEditingActivity(null)}
+                  className="px-4 py-2 text-[12.5px] text-muted hover:text-ink">Cancelar</button>
+                <button type="submit" disabled={saving}
+                  className="px-4 py-2 bg-purple2 hover:bg-[#8B4DF2] text-white rounded-lg text-[12.5px] font-semibold disabled:opacity-60">
+                  {saving ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
       </Modal>
 
       {/* Edit modal */}
@@ -501,6 +776,17 @@ export function ContactDetailClient({ contact: initial }: { contact: Contact }) 
               <option value="caliente">Caliente</option>
             </select>
           </div>
+          {users && (
+            <div>
+              <label className="text-[11px] text-muted block mb-1">Responsable</label>
+              <select name="sellerId" defaultValue={contact.sellerId ?? ''} className={inputClass}>
+                <option value="">Sin asignar</option>
+                {users.map(u => (
+                  <option key={u.id} value={u.id}>{u.name ?? u.email}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setEditOpen(false)}
               className="px-4 py-2 text-[12.5px] text-muted hover:text-ink">Cancelar</button>

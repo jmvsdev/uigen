@@ -1,5 +1,6 @@
 'use server'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export async function validateSubmission(id: string) {
@@ -13,6 +14,8 @@ export async function rejectSubmission(id: string) {
 }
 
 export async function convertLeadToContact(submissionId: string): Promise<{ contactId: string } | { error: string }> {
+  const session = await getSession()
+
   const submission = await prisma.surveySubmission.findUnique({
     where: { id: submissionId },
     include: {
@@ -26,7 +29,6 @@ export async function convertLeadToContact(submissionId: string): Promise<{ cont
 
   const lead = submission.lead
 
-  // Pull phone/email from answers if not on lead record
   const getAnswer = (label: string) =>
     submission.answers.find(a => a.field.label.toLowerCase().includes(label.toLowerCase()))?.value ?? ''
 
@@ -44,20 +46,20 @@ export async function convertLeadToContact(submissionId: string): Promise<{ cont
       urgency:      lead.tier === 'high' ? 'caliente' : lead.tier === 'medium' ? 'tibio' : 'frio',
       source:       'Encuesta de campo',
       address:      submission.address ?? '',
+      sellerId:     session?.userId ?? null,
     },
   })
 
-  // Log a note activity from the survey
   await prisma.activity.create({
     data: {
       contactId: contact.id,
       type:      'note',
       date:      submission.createdAt,
       notes:     `Convertido desde encuesta. Score: ${lead.score}pts (${lead.tier}). Encuestador registró interés en campo.`,
+      sellerId:  session?.userId ?? null,
     },
   })
 
-  // Mark submission as validated if still pending
   if (submission.status === 'pending') {
     await prisma.surveySubmission.update({ where: { id: submissionId }, data: { status: 'validated' } })
   }

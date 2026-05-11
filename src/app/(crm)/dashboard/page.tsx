@@ -1,35 +1,44 @@
-import { prisma } from '@/lib/prisma'
+import { getScopedPrisma } from '@/lib/prisma-rls'
 import { DashboardClient } from './dashboard-client'
 
 export default async function DashboardPage() {
+  const { db } = await getScopedPrisma()
   const now = new Date()
   const weekAgo = new Date(now.getTime() - 7 * 86400000)
+  const in7  = new Date(now.getTime() + 7 * 86400000)
   const in60 = new Date(now.getTime() + 60 * 86400000)
 
-  const [contactCount, deals, contracts, recentActivities, urgencyCounts] =
+  const [contactCount, deals, contracts, recentActivities, urgencyCounts, followUps] =
     await Promise.all([
-      prisma.contact.count(),
+      db.contact.count(),
 
-      prisma.deal.findMany({
+      db.deal.findMany({
         include: { contact: { select: { institution: true, city: true } } },
         orderBy: { amount: 'desc' },
       }),
 
-      prisma.contract.findMany({
+      db.contract.findMany({
         where: { fechaVence: { lte: in60 }, estado: { not: 'Cancelado' } },
         include: { contact: { select: { institution: true } } },
         orderBy: { fechaVence: 'asc' },
         take: 5,
       }),
 
-      prisma.activity.findMany({
+      db.activity.findMany({
         where: { date: { gte: weekAgo } },
         include: { contact: { select: { id: true, institution: true } } },
         orderBy: { date: 'desc' },
         take: 6,
       }),
 
-      prisma.contact.groupBy({ by: ['urgency'], _count: { urgency: true } }),
+      db.contact.groupBy({ by: ['urgency'], _count: { urgency: true } }),
+
+      db.contact.findMany({
+        where: { nextFollowUp: { not: null, lte: in7 } },
+        select: { id: true, institution: true, city: true, nextFollowUp: true, urgency: true },
+        orderBy: { nextFollowUp: 'asc' },
+        take: 10,
+      }),
     ])
 
   const activeDeals = deals.filter(d => d.stage !== 'won' && d.stage !== 'lost')
@@ -67,6 +76,13 @@ export default async function DashboardPage() {
         notes:       a.notes,
         institution: a.contact.institution,
         contactId:   a.contact.id,
+      }))}
+      followUps={followUps.map(f => ({
+        id:          f.id,
+        institution: f.institution,
+        city:        f.city,
+        urgency:     f.urgency,
+        nextFollowUp: f.nextFollowUp!.toISOString().split('T')[0],
       }))}
     />
   )
