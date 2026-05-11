@@ -7,8 +7,8 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -17,6 +17,7 @@ model User {
   password    String
   name        String?
   role        String   @default("surveyor") // admin | surveyor
+  isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -180,6 +181,7 @@ model Contact {
   consecutivo      Int?
   firstContact     DateTime?
   lastContact      DateTime?
+  nextFollowUp     DateTime?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 

@@ -4,6 +4,11 @@ import bcrypt from "bcrypt"
 const prisma = new PrismaClient()
 
 async function main() {
+  const alreadySeeded = await prisma.user.findFirst()
+  if (alreadySeeded) {
+    console.log("✓ Database already seeded, skipping")
+    return
+  }
   console.log("🌱 Seeding database...")
 
   // ── Users ──────────────────────────────────────────────────────────────────
