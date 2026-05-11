@@ -133,7 +133,7 @@ export async function completeFollowUp(contactId: string) {
     }),
   ])
 
-  revalidatePath('/dashboard')
   revalidatePath(`/contacts/${contactId}`)
-  return { ok: true }
+  revalidatePath('/dashboard')
+  return { success: true }
 }
