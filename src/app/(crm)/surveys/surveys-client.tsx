@@ -330,6 +330,8 @@ export function SurveysClient({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
           onClick={closeDetail}>
           <div
+            role="dialog"
+            aria-modal="true"
             className="bg-card border border-border/30 rounded-xl w-[560px] max-h-[85vh] max-w-full mx-4 flex flex-col overflow-hidden"
             onClick={e => e.stopPropagation()}>
 
