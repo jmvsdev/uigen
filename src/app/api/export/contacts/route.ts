@@ -17,20 +17,26 @@ export async function GET(req: NextRequest) {
   if (!session) return new NextResponse('No autorizado', { status: 401 })
 
   const { searchParams } = req.nextUrl
-  const type    = searchParams.get('type')    ?? ''
-  const city    = searchParams.get('city')    ?? ''
-  const urgency = searchParams.get('urgency') ?? ''
-  const search  = searchParams.get('search')  ?? ''
+  const idsParam = searchParams.get('ids') ?? ''
+  const ids      = idsParam ? idsParam.split(',').filter(Boolean) : null
+  const type     = searchParams.get('type')    ?? ''
+  const city     = searchParams.get('city')    ?? ''
+  const urgency  = searchParams.get('urgency') ?? ''
+  const search   = searchParams.get('search')  ?? ''
 
-  const where: Prisma.ContactWhereInput = {
-    ...(session.role !== 'admin'
-      ? { OR: [{ sellerId: session.userId }, { sellerId: null }] }
-      : {}),
-    ...(type    ? { type }    : {}),
-    ...(city    ? { city }    : {}),
-    ...(urgency ? { urgency } : {}),
-    ...(search  ? { institution: { contains: search } } : {}),
-  }
+  const scopeFilter: Prisma.ContactWhereInput = session.role !== 'admin'
+    ? { OR: [{ sellerId: session.userId }, { sellerId: null }] }
+    : {}
+
+  const where: Prisma.ContactWhereInput = ids
+    ? { ...scopeFilter, id: { in: ids } }
+    : {
+        ...scopeFilter,
+        ...(type    ? { type }    : {}),
+        ...(city    ? { city }    : {}),
+        ...(urgency ? { urgency } : {}),
+        ...(search  ? { institution: { contains: search } } : {}),
+      }
 
   const contacts = await prisma.contact.findMany({
     where,
