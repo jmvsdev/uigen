@@ -2,13 +2,15 @@ FROM node:20-alpine AS base
 RUN apk add --no-cache openssl
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+# Build context is the repo root (set in docker-compose)
+COPY backend/package.json backend/package-lock.json* ./
+RUN npm ci --only=production
 
+# Shared Prisma schema from repo root
 COPY prisma ./prisma
 RUN npx prisma generate
 
-COPY src ./src
+COPY backend/src ./src
 
 EXPOSE 4000
-CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node src/seed.js && node src/index.js"]
+CMD ["node", "src/index.js"]
