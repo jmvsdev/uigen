@@ -89,6 +89,7 @@ export function SurveysClient({
   const [converting, setConverting]     = useState<Submission | null>(null)
   const [selectedRow, setSelectedRow]   = useState<Submission | null>(null)
   const [detail, setDetail]             = useState<SubmissionDetail | null>(null)
+  const [detailLoaded, setDetailLoaded] = useState(false)
 
   const totalLeads = leadsByTier.reduce((s, r) => s + r.count, 0)
   const maxTier    = Math.max(...leadsByTier.map(r => r.count), 1)
@@ -125,13 +126,16 @@ export function SurveysClient({
   async function openDetail(s: Submission) {
     setSelectedRow(s)
     setDetail(null)
+    setDetailLoaded(false)
     const d = await getSubmissionDetail(s.id)
     setDetail(d)
+    setDetailLoaded(true)
   }
 
   function closeDetail() {
     setSelectedRow(null)
     setDetail(null)
+    setDetailLoaded(false)
   }
 
   return (
@@ -394,10 +398,12 @@ export function SurveysClient({
               )}
 
               {/* Answers */}
-              {detail === null ? (
+              {!detailLoaded ? (
                 <div className="flex items-center justify-center py-8">
                   <span className="text-[11.5px] text-muted">Cargando respuestas…</span>
                 </div>
+              ) : detail === null ? (
+                <p className="text-[12px] text-muted py-2">Error al cargar respuestas</p>
               ) : detail.answers.length === 0 ? (
                 <p className="text-[12px] text-muted py-2">Sin respuestas registradas</p>
               ) : (
