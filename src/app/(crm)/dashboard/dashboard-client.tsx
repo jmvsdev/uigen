@@ -80,9 +80,12 @@ export function DashboardClient({
 
   async function handleComplete(id: string) {
     setCompleting(prev => new Set(prev).add(id))
-    await completeFollowUp(id)
-    setCompleting(prev => { const s = new Set(prev); s.delete(id); return s })
-    router.refresh()
+    try {
+      await completeFollowUp(id)
+      router.refresh()
+    } finally {
+      setCompleting(prev => { const s = new Set(prev); s.delete(id); return s })
+    }
   }
 
   return (
@@ -196,6 +199,7 @@ export function DashboardClient({
                       onClick={() => handleComplete(f.id)}
                       disabled={done}
                       title="Marcar completado"
+                      aria-label="Marcar completado"
                       className="shrink-0 opacity-0 group-hover:opacity-100 w-6 h-6 rounded-md flex items-center
                         justify-center hover:bg-[#10B98120] transition-all disabled:opacity-30"
                       style={{ color: '#10B981' }}>
