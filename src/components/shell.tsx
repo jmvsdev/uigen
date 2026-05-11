@@ -43,7 +43,7 @@ export function Shell({ children, session, userName, badges }: ShellProps) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-2.5 py-3 space-y-0.5">
+        <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
           {NAV.map(item => {
             const active = pathname.startsWith(item.href)
             const badgeCount = item.badgeKey ? (badges?.[item.badgeKey] ?? 0) : 0
@@ -67,18 +67,40 @@ export function Shell({ children, session, userName, badges }: ShellProps) {
               </button>
             )
           })}
+
+          {session.role === 'admin' && (
+            <>
+              <div className="pt-3 pb-1 px-3">
+                <span className="text-[9px] text-muted uppercase tracking-wider">Admin</span>
+              </div>
+              <button onClick={() => router.push('/admin/users')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-[12.5px] font-medium transition-colors
+                  ${pathname.startsWith('/admin/users')
+                    ? 'bg-[#1f1f33] text-ink'
+                    : 'text-muted hover:text-ink hover:bg-[#17172a]'}`}>
+                <Icon name="contacts" size={15} />
+                <span>Usuarios</span>
+                {pathname.startsWith('/admin/users') && (
+                  <span className="ml-auto w-1 h-4 rounded-full bg-purple2" />
+                )}
+              </button>
+            </>
+          )}
         </nav>
 
         {/* Footer */}
         <div className="px-3.5 py-2.5 flex items-center gap-2.5" style={{ borderTop: '0.5px solid #2A2A45' }}>
-          <div className="w-7 h-7 rounded-full bg-green2 flex items-center justify-center
-            text-white text-[10px] font-semibold shrink-0">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-medium truncate">{userName ?? session.email}</div>
-            <div className="text-[9.5px] text-muted truncate">{session.email}</div>
-          </div>
+          <button onClick={() => router.push('/profile')}
+            className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition-opacity text-left">
+            <div className="w-7 h-7 rounded-full bg-green2 flex items-center justify-center
+              text-white text-[10px] font-semibold shrink-0">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11.5px] font-medium truncate">{userName ?? session.email}</div>
+              <div className="text-[9.5px] text-muted truncate">{session.email}</div>
+            </div>
+          </button>
           <form action={logout}>
             <button type="submit" className="text-muted hover:text-ink" title="Cerrar sesión">
               <Icon name="logout" size={13} />
