@@ -1,8 +1,11 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/icon'
 import { Chip } from '@/components/ui/chip'
+import { completeFollowUp } from '@/app/(crm)/contacts/actions'
 
 const STAGE_LABEL: Record<string, string> = {
   prospect:    'Prospecto',
@@ -71,6 +74,16 @@ export function DashboardClient({
   followUps:     FollowUp[]
 }) {
   const maxValue = Math.max(...stageCounts.map(s => s.value), 1)
+
+  const router = useRouter()
+  const [completing, setCompleting] = useState<Set<string>>(new Set())
+
+  async function handleComplete(id: string) {
+    setCompleting(prev => new Set(prev).add(id))
+    await completeFollowUp(id)
+    setCompleting(prev => { const s = new Set(prev); s.delete(id); return s })
+    router.refresh()
+  }
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
@@ -147,35 +160,54 @@ export function DashboardClient({
           </div>
         </div>
 
-        {/* Seguimientos pendientes */}
-        {followUps.length > 0 && (
-          <div className="bg-card border border-border/30 rounded-xl p-5">
-            <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2">
-              <Icon name="calendar" size={14} className="text-[#7C3AED]" />
-              Seguimientos pendientes · {followUps.length}
-            </h2>
+        {/* Seguimientos pendientes — siempre visible */}
+        <div className="bg-card border border-border/30 rounded-xl p-5">
+          <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2">
+            <Icon name="calendar" size={14} className="text-[#7C3AED]" />
+            Seguimientos pendientes
+            {followUps.length > 0 && (
+              <span className="text-[11px] font-normal text-muted">· {followUps.length}</span>
+            )}
+          </h2>
+          {followUps.length === 0 ? (
+            <div className="flex items-center gap-2 py-2 text-[12px]" style={{ color: '#10B981' }}>
+              <Icon name="check" size={14} />
+              <span>Todo al día</span>
+            </div>
+          ) : (
             <div className="space-y-1">
               {followUps.map(f => {
-                const days = Math.ceil((new Date(f.nextFollowUp).getTime() - Date.now()) / 86400000)
+                const days  = Math.ceil((new Date(f.nextFollowUp).getTime() - Date.now()) / 86400000)
                 const color = days < 0 ? '#EF4444' : days === 0 ? '#F59E0B' : '#10B981'
                 const label = days < 0  ? `Vencido hace ${Math.abs(days)}d`
                             : days === 0 ? 'Hoy'
                             : `En ${days}d`
+                const done  = completing.has(f.id)
                 return (
-                  <Link key={f.id} href={`/contacts/${f.id}`}
-                    className="flex items-center gap-3 rounded-lg hover:bg-[#12121F] -mx-2 px-2 py-2 transition-colors">
+                  <div key={f.id}
+                    className="flex items-center gap-3 rounded-lg hover:bg-[#12121F] -mx-2 px-2 py-2 transition-colors group">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
-                    <div className="flex-1 min-w-0">
+                    <Link href={`/contacts/${f.id}`} className="flex-1 min-w-0">
                       <div className="text-[12px] font-medium truncate">{f.institution}</div>
                       <div className="text-[10.5px] text-muted">{f.city}</div>
-                    </div>
+                    </Link>
                     <span className="text-[11px] font-medium shrink-0" style={{ color }}>{label}</span>
-                  </Link>
+                    <button
+                      onClick={() => handleComplete(f.id)}
+                      disabled={done}
+                      title="Marcar completado"
+                      className="shrink-0 opacity-0 group-hover:opacity-100 w-6 h-6 rounded-md flex items-center
+                        justify-center hover:bg-[#10B98120] transition-all disabled:opacity-30"
+                      style={{ color: '#10B981' }}>
+                      <Icon name="check" size={12} />
+                    </button>
+                  </div>
                 )
               })}
             </div>
-          </div>
-        )}
+          )}
+        </div>
+
 
         {/* Contratos por vencer */}
         {contracts.length > 0 && (
