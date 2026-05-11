@@ -2,8 +2,10 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/icon'
 import { Chip, URGENCY_COLORS } from '@/components/ui/chip'
+import { bulkUpdateUrgency } from './actions'
 
 type ContactRow = {
   id: string
@@ -52,6 +54,11 @@ export function ContactsClient({
   const [urgencyFilter, setUrgencyFilter] = useState('')
   const [sortBy, setSortBy] = useState<SortKey>('institution')
 
+  const [selected, setSelected]                 = useState<Set<string>>(new Set())
+  const [urgencyPickerOpen, setUrgencyPickerOpen] = useState(false)
+  const [bulkBusy, setBulkBusy]                 = useState(false)
+  const router = useRouter()
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
     const list = contacts.filter(c => {
@@ -73,6 +80,33 @@ export function ContactsClient({
     }
     return list
   }, [contacts, typeFilter, cityFilter, urgencyFilter, search, sortBy])
+
+  function toggleSelect(id: string) {
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id); else next.add(id)
+      return next
+    })
+  }
+
+  function toggleSelectAll() {
+    const allSelected = filtered.length > 0 && filtered.every(c => selected.has(c.id))
+    setSelected(allSelected ? new Set() : new Set(filtered.map(c => c.id)))
+  }
+
+  async function handleBulkUrgency(urgency: string) {
+    setBulkBusy(true)
+    setUrgencyPickerOpen(false)
+    await bulkUpdateUrgency([...selected], urgency)
+    setSelected(new Set())
+    setBulkBusy(false)
+    router.refresh()
+  }
+
+  const exportSelectedUrl = useMemo(() => {
+    if (selected.size === 0) return '#'
+    return `/api/export/contacts?ids=${[...selected].join(',')}`
+  }, [selected])
 
   return (
     <div className="flex flex-col h-full">
@@ -153,8 +187,14 @@ export function ContactsClient({
       {/* Table */}
       <div className="flex-1 overflow-y-auto">
         {/* Header row */}
-        <div className="grid grid-cols-[2fr_1fr_1fr_120px] px-6 py-2 text-[10px] text-muted uppercase tracking-wider"
+        <div className="grid grid-cols-[28px_2fr_1fr_1fr_120px] px-4 py-2 text-[10px] text-muted uppercase tracking-wider"
           style={{ borderBottom: '0.5px solid #2A2A45' }}>
+          <input
+            type="checkbox"
+            checked={filtered.length > 0 && filtered.every(c => selected.has(c.id))}
+            onChange={toggleSelectAll}
+            className="w-3.5 h-3.5 accent-[#7C3AED] cursor-pointer"
+          />
           <div>Institución</div>
           <div>Ciudad</div>
           <div>Urgencia</div>
@@ -168,13 +208,20 @@ export function ContactsClient({
         )}
 
         {filtered.map(c => (
-          <Link key={c.id} href={`/contacts/${c.id}`}
-            className="grid grid-cols-[2fr_1fr_1fr_120px] px-6 py-3 items-center hover:bg-[#12121F] transition-colors cursor-pointer"
+          <div key={c.id}
+            className={`grid grid-cols-[28px_2fr_1fr_1fr_120px] px-4 py-3 items-center transition-colors
+              ${selected.has(c.id) ? 'bg-[#7C3AED10]' : 'hover:bg-[#12121F]'}`}
             style={{ borderBottom: '0.5px solid #1A1A2E' }}>
-            <div>
-              <div className="text-[12.5px] font-medium truncate pr-4">{c.institution}</div>
+            <input
+              type="checkbox"
+              checked={selected.has(c.id)}
+              onChange={() => toggleSelect(c.id)}
+              className="w-3.5 h-3.5 accent-[#7C3AED] cursor-pointer"
+            />
+            <Link href={`/contacts/${c.id}`} className="flex flex-col min-w-0 pr-4">
+              <div className="text-[12.5px] font-medium truncate">{c.institution}</div>
               <div className="text-[10.5px] text-muted mt-0.5">{c.type}</div>
-            </div>
+            </Link>
             <div className="text-[12px] text-muted">{c.city}</div>
             <div>
               <Chip color={URGENCY_COLORS[c.urgency] ?? '#8888AA'}>
@@ -182,9 +229,56 @@ export function ContactsClient({
               </Chip>
             </div>
             <div className="text-[11px] text-muted">{formatDate(c.lastContact)}</div>
-          </Link>
+          </div>
         ))}
       </div>
+
+      {/* Bulk action bar */}
+      {selected.size > 0 && (
+        <div className="bg-[#0D0D1A] border-t border-border/40 px-6 py-3 flex items-center gap-3 z-10 shrink-0">
+          <span className="text-[12px] text-muted">
+            {selected.size} seleccionado{selected.size !== 1 ? 's' : ''}
+          </span>
+
+          <div className="relative">
+            <button
+              onClick={() => setUrgencyPickerOpen(p => !p)}
+              disabled={bulkBusy}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/50
+                text-[12px] hover:border-purple2/50 transition-colors disabled:opacity-50">
+              Cambiar urgencia
+              <Icon name="chevron" size={11} className="rotate-90" />
+            </button>
+            {urgencyPickerOpen && (
+              <div className="absolute bottom-full mb-2 left-0 bg-card border border-border/30 rounded-xl overflow-hidden shadow-xl min-w-[148px] z-20">
+                {URGENCIES.map(u => (
+                  <button key={u} onClick={() => handleBulkUrgency(u)}
+                    className="w-full text-left px-3 py-2.5 text-[12px] hover:bg-[#12121F] transition-colors flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: URGENCY_COLORS[u] ?? '#8888AA' }} />
+                    {URGENCY_LABEL[u]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <a
+            href={exportSelectedUrl}
+            download="contactos-seleccion.csv"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/50
+              text-[12px] text-muted hover:text-ink hover:border-border transition-colors">
+            <Icon name="download" size={13} />
+            Exportar selección
+          </a>
+
+          <button
+            onClick={() => setSelected(new Set())}
+            className="ml-auto flex items-center gap-1 text-[11.5px] text-muted hover:text-ink transition-colors">
+            <Icon name="x" size={12} />
+            Deseleccionar
+          </button>
+        </div>
+      )}
     </div>
   )
 }
