@@ -69,3 +69,48 @@ export async function convertLeadToContact(submissionId: string): Promise<{ cont
 
   return { contactId: contact.id }
 }
+
+export type SubmissionDetail = {
+  latitude:  number | null
+  longitude: number | null
+  lead: {
+    phone: string | null
+    email: string | null
+  } | null
+  answers: { label: string; fieldType: string; value: string }[]
+  photos:  { id: string; url: string; originalName: string }[]
+}
+
+export async function getSubmissionDetail(id: string): Promise<SubmissionDetail | null> {
+  const session = await getSession()
+  if (!session) return null
+
+  const sub = await prisma.surveySubmission.findUnique({
+    where: { id },
+    include: {
+      lead:    { select: { phone: true, email: true } },
+      answers: {
+        include: { field: { select: { label: true, fieldType: true, order: true } } },
+        orderBy: { field: { order: 'asc' } },
+      },
+      photos: {
+        select:  { id: true, url: true, originalName: true },
+        orderBy: { createdAt: 'asc' },
+      },
+    },
+  })
+
+  if (!sub) return null
+
+  return {
+    latitude:  sub.latitude  ?? null,
+    longitude: sub.longitude ?? null,
+    lead: sub.lead
+      ? { phone: sub.lead.phone ?? null, email: sub.lead.email ?? null }
+      : null,
+    answers: sub.answers
+      .filter(a => a.field.fieldType !== 'photo')
+      .map(a => ({ label: a.field.label, fieldType: a.field.fieldType, value: a.value })),
+    photos: sub.photos.map(p => ({ id: p.id, url: p.url, originalName: p.originalName })),
+  }
+}
