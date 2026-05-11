@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 import type { SessionPayload } from '@/lib/auth'
 
 const NAV = [
-  { href: '/dashboard', label: 'Dashboard',  icon: 'dashboard', badgeKey: null      },
+  { href: '/dashboard', label: 'Dashboard',  icon: 'dashboard', badgeKey: 'followUps' as const },
   { href: '/contacts',  label: 'Contactos',  icon: 'contacts',  badgeKey: null      },
   { href: '/pipeline',  label: 'Pipeline',   icon: 'pipeline',  badgeKey: null      },
   { href: '/contracts', label: 'Contratos',  icon: 'contracts', badgeKey: 'contracts' as const },
@@ -19,7 +19,7 @@ interface ShellProps {
   children: React.ReactNode
   session: SessionPayload
   userName: string | null
-  badges?: { surveys: number; contracts: number }
+  badges?: { surveys: number; contracts: number; followUps: number }
 }
 
 export function Shell({ children, session, userName, badges }: ShellProps) {
@@ -58,7 +58,7 @@ export function Shell({ children, session, userName, badges }: ShellProps) {
                 <span className="ml-auto flex items-center gap-1.5">
                   {badgeCount > 0 && (
                     <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold text-white"
-                      style={{ background: item.badgeKey === 'contracts' ? '#EF4444' : '#F59E0B' }}>
+                      style={{ background: (item.badgeKey === 'contracts' || item.badgeKey === 'followUps') ? '#EF4444' : '#F59E0B' }}>
                       {badgeCount}
                     </span>
                   )}
