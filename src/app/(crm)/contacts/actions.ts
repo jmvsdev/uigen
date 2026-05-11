@@ -111,3 +111,29 @@ export async function deleteActivity(id: string) {
   revalidatePath(`/contacts/${activity.contactId}`)
   revalidatePath('/dashboard')
 }
+
+export async function completeFollowUp(contactId: string) {
+  const session = await getSession()
+  if (!session) return { error: 'No autorizado' }
+
+  const now = new Date()
+  await prisma.$transaction([
+    prisma.contact.update({
+      where: { id: contactId },
+      data: { nextFollowUp: null, lastContact: now },
+    }),
+    prisma.activity.create({
+      data: {
+        contactId,
+        type:     'note',
+        notes:    'Seguimiento completado',
+        date:     now,
+        sellerId: session.userId,
+      },
+    }),
+  ])
+
+  revalidatePath('/dashboard')
+  revalidatePath(`/contacts/${contactId}`)
+  return { ok: true }
+}
