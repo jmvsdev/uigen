@@ -191,6 +191,7 @@ export function ContactsClient({
           style={{ borderBottom: '0.5px solid #2A2A45' }}>
           <input
             type="checkbox"
+            aria-label="Seleccionar todos"
             checked={filtered.length > 0 && filtered.every(c => selected.has(c.id))}
             onChange={toggleSelectAll}
             className="w-3.5 h-3.5 accent-[#7C3AED] cursor-pointer"
@@ -214,6 +215,7 @@ export function ContactsClient({
             style={{ borderBottom: '0.5px solid #1A1A2E' }}>
             <input
               type="checkbox"
+              aria-label={`Seleccionar ${c.institution}`}
               checked={selected.has(c.id)}
               onChange={() => toggleSelect(c.id)}
               className="w-3.5 h-3.5 accent-[#7C3AED] cursor-pointer"
